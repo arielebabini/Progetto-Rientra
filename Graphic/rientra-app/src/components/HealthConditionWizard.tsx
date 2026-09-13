@@ -32,6 +32,12 @@ const CheckIcon = () => (
   </svg>
 );
 
+const MinusIcon = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12"></line>
+  </svg>
+);
+
 const CloseIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -279,6 +285,24 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [allCoreSets, allIcfCodes, currentConditions]);
 
+  const currentSet = useMemo(() => new Set(currentConditions.map(c => c.icf_code)), [currentConditions]);
+
+  const addedCount = useMemo(() => {
+    let count = 0;
+    for (const code of selectedCodes) {
+      if (!currentSet.has(code)) count++;
+    }
+    return count;
+  }, [selectedCodes, currentSet]);
+
+  const removedCount = useMemo(() => {
+    let count = 0;
+    for (const c of currentConditions) {
+      if (!selectedCodes.has(c.icf_code)) count++;
+    }
+    return count;
+  }, [selectedCodes, currentConditions]);
+
   const filteredCodes = useMemo(() => {
     const q = search.toLowerCase();
     const matchesText = (c: IcfCodeEntry) =>
@@ -407,8 +431,6 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
   };
 
   // Groups for review step
-  const currentSet = useMemo(() => new Set(currentConditions.map(c => c.icf_code)), [currentConditions]);
-
   const reviewSearchQuery = reviewSearch.toLowerCase();
   const filterReview = (c: { icf_code: string; icf_name?: string }) => {
     if (!reviewSearchQuery) return true;
@@ -737,36 +759,58 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
                   <table className="hc-wizard-table">
                     <thead>
                       <tr>
-                        <th style={{ width: 60 }}><CheckIcon /></th>
-                        <th style={{ width: 120 }}>ICF Code</th>
-                        <th style={{ width: '28%' }}>Code Name</th>
-                        <th style={{ width: '20%' }}>Category</th>
+                        <th style={{ width: 50 }}><CheckIcon /></th>
+                        <th style={{ width: 110 }}>ICF Code</th>
+                        <th style={{ width: '25%' }}>Code Name</th>
+                        <th style={{ width: 140, textAlign: 'center' }}>Status</th>
+                        <th style={{ width: '18%' }}>Category</th>
                         <th style={{ width: 'auto' }}>Core Set</th>
                       </tr>
                     </thead>
                     <tbody>
                       {filteredCodes.map(c => {
+                        const isCurrent = currentSet.has(c.icf_code);
                         const isChecked = selectedCodes.has(c.icf_code);
+                        const isNewAddition = !isCurrent && isChecked;
+                        const isMarkedForRemoval = isCurrent && !isChecked;
+
+                        let rowClass = '';
+                        if (isNewAddition) rowClass = 'hc-row-added';
+                        else if (isMarkedForRemoval) rowClass = 'hc-row-removed';
+                        else if (isChecked) rowClass = 'selected-row';
+
                         return (
                           <tr
                             key={c.icf_code}
                             onClick={() => toggleSelection(c.icf_code)}
-                            className={isChecked ? 'selected-row' : ''}
+                            className={rowClass}
                           >
                             <td>
-                              <div className={`hc-checkbox ${isChecked ? 'checked' : ''}`}>
+                              <div className={`hc-checkbox ${isChecked ? 'checked' : ''} ${isNewAddition ? 'hc-checkbox-added' : ''} ${isMarkedForRemoval ? 'hc-checkbox-removed' : ''}`}>
                                 {isChecked && <CheckIcon />}
+                                {isMarkedForRemoval && <MinusIcon />}
                               </div>
                             </td>
                             <td className="hc-table-code">{c.icf_code}</td>
                             <td>{c.icf_name || '—'}</td>
+                            <td className="hc-table-status-cell">
+                              {isNewAddition && (
+                                <span className="hc-status-badge hc-badge-add">New addition</span>
+                              )}
+                              {isMarkedForRemoval && (
+                                <span className="hc-status-badge hc-badge-remove">For removal</span>
+                              )}
+                              {!isNewAddition && !isMarkedForRemoval && (
+                                <span className="hc-status-dash">—</span>
+                              )}
+                            </td>
                             <td className="hc-table-category">{c.category}</td>
                             <td className="hc-table-category" style={{ fontSize: '0.75rem', opacity: 0.8 }}>{(c.core_sets || []).join(', ') || '—'}</td>
                           </tr>
                         );
                       })}
                       {filteredCodes.length === 0 && (
-                        <tr><td colSpan={5} className="hc-table-empty">No codes found</td></tr>
+                        <tr><td colSpan={6} className="hc-table-empty">No codes found</td></tr>
                       )}
                     </tbody>
                   </table>
@@ -822,7 +866,7 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
                             parsedDescription={parsedDescription}
                             isExpanded={isExpanded}
                             isError={assignedQualifiers[c.icf_code] == null}
-                            statusBadge={<span className="hc-status-badge hc-badge-modify">Modify</span>}
+                            statusBadge={<span className="hc-status-badge hc-badge-modify">Modification</span>}
                             qualifierContent={(
                               <QualifierSelector
                                 val={assignedQualifiers[c.icf_code] ?? null}
@@ -933,8 +977,18 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
         {step !== 'saving' && step !== 'done' && (
           <div className="hc-wizard-footer">
             {step === 'select' ? (
-              <div className="hc-footer-left">
-                {selectedCodes.size} items selected
+              <div className="hc-footer-left" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span>{selectedCodes.size} items selected</span>
+                {addedCount > 0 && (
+                  <span className="hc-status-badge hc-badge-add" style={{ padding: '2px 8px', fontSize: '0.75rem' }}>
+                    +{addedCount} added
+                  </span>
+                )}
+                {removedCount > 0 && (
+                  <span className="hc-status-badge hc-badge-remove" style={{ padding: '2px 8px', fontSize: '0.75rem' }}>
+                    -{removedCount} removed
+                  </span>
+                )}
               </div>
             ) : (
               <div className="hc-footer-left">
