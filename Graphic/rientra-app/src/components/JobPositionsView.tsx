@@ -15,9 +15,7 @@ import {
    Icons
    ───────────────────────────────────────────── */
 const SearchIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-  </svg>
+  <img src="./Search.png" alt="Search" className="wp-search-icon-img" />
 );
 
 const ListIcon = () => (
@@ -37,6 +35,13 @@ const PlusIcon = () => (
 const XIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+const ArrowRightIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12"></line>
+    <polyline points="12 5 19 12 12 19"></polyline>
   </svg>
 );
 
@@ -240,6 +245,9 @@ export default function JobPositionsView({
   const [searchQuery, setSearchQuery] = useState('');
   const [skillSearchQuery, setSkillSearchQuery] = useState('');
   const [workerSearchQuery, setWorkerSearchQuery] = useState('');
+  const [isJobSearchFocused, setIsJobSearchFocused] = useState(false);
+  const [isWorkerSearchFocused, setIsWorkerSearchFocused] = useState(false);
+  const [isSkillSearchFocused, setIsSkillSearchFocused] = useState(false);
   const [expandedSkillCode, setExpandedSkillCode] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'matrix' | 'workers' | 'table'>('matrix');
   const [selectedTierFilter, setSelectedTierFilter] = useState<string | 'all'>('all');
@@ -520,15 +528,21 @@ export default function JobPositionsView({
             placeholder="Search by job name"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
+            onFocus={() => setIsJobSearchFocused(true)}
+            onBlur={() => setIsJobSearchFocused(false)}
           />
-          {searchQuery.length > 0 && (
+          {searchQuery.length > 0 ? (
             <span
               className="wp-search-action-icon"
               onMouseDown={(e) => { e.preventDefault(); setSearchQuery(''); }}
             >
               <XIcon />
             </span>
-          )}
+          ) : isJobSearchFocused ? (
+            <span className="wp-search-action-icon">
+              <ArrowRightIcon />
+            </span>
+          ) : null}
         </div>
 
         <div className="wp-sidebar-col-label">JOB POSITION</div>
@@ -635,15 +649,21 @@ export default function JobPositionsView({
                         placeholder="Search workers by name or ID..."
                         value={workerSearchQuery}
                         onChange={e => setWorkerSearchQuery(e.target.value)}
+                        onFocus={() => setIsWorkerSearchFocused(true)}
+                        onBlur={() => setIsWorkerSearchFocused(false)}
                       />
-                      {workerSearchQuery.length > 0 && (
+                      {workerSearchQuery.length > 0 ? (
                         <span
                           className="wp-search-action-icon"
                           onMouseDown={(e) => { e.preventDefault(); setWorkerSearchQuery(''); }}
                         >
                           <XIcon />
                         </span>
-                      )}
+                      ) : isWorkerSearchFocused ? (
+                        <span className="wp-search-action-icon">
+                          <ArrowRightIcon />
+                        </span>
+                      ) : null}
                     </div>
                   ) : (
                     <>
@@ -655,15 +675,21 @@ export default function JobPositionsView({
                           placeholder="Search skills or abilities..."
                           value={skillSearchQuery}
                           onChange={e => setSkillSearchQuery(e.target.value)}
+                          onFocus={() => setIsSkillSearchFocused(true)}
+                          onBlur={() => setIsSkillSearchFocused(false)}
                         />
-                        {skillSearchQuery.length > 0 && (
+                        {skillSearchQuery.length > 0 ? (
                           <span
                             className="wp-search-action-icon"
                             onMouseDown={(e) => { e.preventDefault(); setSkillSearchQuery(''); }}
                           >
                             <XIcon />
                           </span>
-                        )}
+                        ) : isSkillSearchFocused ? (
+                          <span className="wp-search-action-icon">
+                            <ArrowRightIcon />
+                          </span>
+                        ) : null}
                       </div>
 
                       {/* Tier Filter Pills */}

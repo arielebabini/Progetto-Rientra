@@ -116,6 +116,17 @@
   pointer-events: none;
 }
 
+.hc-search-icon-img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.45;
+  display: inline-block;
+  vertical-align: middle;
+  transition: opacity 0.15s ease, filter 0.15s ease;
+}
+
 .hc-search-input {
   width: 100%;
   background: rgba(255, 255, 255, 0.08);

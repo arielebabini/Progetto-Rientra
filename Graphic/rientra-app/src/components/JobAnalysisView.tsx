@@ -13,6 +13,20 @@ import {
 import { getQualifierTooltip, QUALIFIER_HEADER_TOOLTIP } from '../utils/qualifierUtils';
 import { QualifierTooltip, JobAnalysisQualifierHeaderGuide, QualifierBadgeGuide } from './QualifierTooltip';
 
+const ArrowRightIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12"></line>
+    <polyline points="12 5 19 12 12 19"></polyline>
+  </svg>
+);
+
+const XIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="18" y1="6" x2="6" y2="18"></line>
+    <line x1="6" y1="6" x2="18" y2="18"></line>
+  </svg>
+);
+
 
 /* ═══════════════════════════════════════════════════════════════
    Scatter plot — layout constants
@@ -349,6 +363,7 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
   const [loadingAllJobs, setLoadingAllJobs] = useState(false);
   const [draftJobIds, setDraftJobIds] = useState<Set<string>>(new Set());
   const [jobSearch, setJobSearch] = useState('');
+  const [isJobSearchFocused, setIsJobSearchFocused] = useState(false);
   const [savingJobs, setSavingJobs] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -651,7 +666,7 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                   <th className="ja-th-searchable" onClick={() => !showSearch && setShowSearch(true)}>
                     {!showSearch && !search ? (
                       <div className="ja-th-search-lbl">
-                        <span>Skill / Ability</span><span className="ja-search-icon">🔍</span>
+                        <span>Skill / Ability</span><span className="ja-search-icon"><img src="./Search.png" alt="Search" className="ja-search-icon-img" /></span>
                       </div>
                     ) : (
                       <div className="ja-th-search-wrap">
@@ -800,9 +815,7 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
             <div className="hc-wizard-toolbar">
               <div className="hc-search-wrapper" style={{ maxWidth: '360px' }}>
                 <span className="hc-search-icon">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
+                  <img src="./Search.png" alt="Search" className="hc-search-icon-img" />
                 </span>
                 <input
                   type="text"
@@ -810,17 +823,19 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                   placeholder="Search jobs..."
                   value={jobSearch}
                   onChange={e => setJobSearch(e.target.value)}
+                  onFocus={() => setIsJobSearchFocused(true)}
+                  onBlur={() => setIsJobSearchFocused(false)}
                   autoFocus
                 />
-                {jobSearch && (
-                  <button
-                    className="hc-toast-close"
-                    style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                    onClick={() => setJobSearch('')}
-                  >
-                    ✕
-                  </button>
-                )}
+                {jobSearch.length > 0 ? (
+                  <span className="hc-search-action-icon" onMouseDown={(e) => { e.preventDefault(); setJobSearch(''); }}>
+                    <XIcon />
+                  </span>
+                ) : isJobSearchFocused ? (
+                  <span className="hc-search-action-icon">
+                    <ArrowRightIcon />
+                  </span>
+                ) : null}
               </div>
 
               <span className="ja-modal-counter" style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.6)' }}>

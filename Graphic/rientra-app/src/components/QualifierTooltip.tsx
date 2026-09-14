@@ -73,6 +73,29 @@ export function QualifierTooltip({ children, content, align = 'center', width }:
   );
 }
 
+export function IcfCodeGuide() {
+  return (
+    <div style={{ width: '100%' }}>
+      <div className="wp-service-tooltip-header">
+        <span className="wp-service-tooltip-title">WHO ICF Code Categories</span>
+        <span className="wp-service-tooltip-status wp-service-tooltip-status--q1">
+          b / d
+        </span>
+      </div>
+      <div className="wp-service-tooltip-msg">
+        ICF codes start with a prefix letter indicating the domain:
+      </div>
+      <div className="wp-service-tooltip-stats">
+        <div><span>b — Body Functions:</span> <strong style={{ color: '#4ade80' }}>Functions</strong></div>
+        <div><span>d — Activities & Participation:</span> <strong style={{ color: '#fbbf24' }}>Actions</strong></div>
+      </div>
+      <div className="wp-service-tooltip-elapsed" style={{ marginTop: 4, textAlign: 'left', opacity: 0.65 }}>
+        Examples: b130 (Energy functions), d450 (Walking)
+      </div>
+    </div>
+  );
+}
+
 export function QualifierHeaderGuide() {
   return (
     <div style={{ width: '100%' }}>

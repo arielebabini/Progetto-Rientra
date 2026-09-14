@@ -19,16 +19,14 @@ import {
 import HealthConditionWizard from './HealthConditionWizard';
 import { exportWorkerPdf } from '../utils/pdfGenerator';
 import { getQualifierTooltip, QUALIFIER_HEADER_TOOLTIP } from '../utils/qualifierUtils';
-import { QualifierTooltip, QualifierHeaderGuide, QualifierBadgeGuide } from './QualifierTooltip';
+import { QualifierTooltip, IcfCodeGuide, QualifierHeaderGuide, QualifierBadgeGuide } from './QualifierTooltip';
 
 
 /* ─────────────────────────────────────────────
    Inline SVG icons
 ───────────────────────────────────────────── */
 const SearchIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-  </svg>
+  <img src="./Search.png" alt="Search" className="wp-search-icon-img" />
 );
 const ListIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -255,6 +253,7 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
   const [expandedConditionCode, setExpandedConditionCode] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'active' | 'archived'>('active');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [isConditionSearchFocused, setIsConditionSearchFocused] = useState(false);
 
   const [switchingWorkerId, setSwitchingWorkerId] = useState<string | null>(null);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
@@ -285,22 +284,29 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
     }
   }, [pdfToast]);
 
-  // ── Click outside / Escape logic for dropdown ──
+  // ── Click outside / Escape logic for dropdowns ──
   const coreSetDropdownRef = useRef<HTMLDivElement>(null);
+  const dotsMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (coreSetFilterOpen && coreSetDropdownRef.current && !coreSetDropdownRef.current.contains(event.target as Node)) {
         setCoreSetFilterOpen(false);
       }
+      if (dotsMenuOpen && dotsMenuRef.current && !dotsMenuRef.current.contains(event.target as Node)) {
+        setDotsMenuOpen(false);
+      }
     }
     function handleKeyDown(event: KeyboardEvent) {
       if (coreSetFilterOpen && event.key === 'Escape') {
         setCoreSetFilterOpen(false);
       }
+      if (dotsMenuOpen && event.key === 'Escape') {
+        setDotsMenuOpen(false);
+      }
     }
 
-    if (coreSetFilterOpen) {
+    if (coreSetFilterOpen || dotsMenuOpen) {
       document.addEventListener('mousedown', handleClickOutside);
       document.addEventListener('keydown', handleKeyDown);
     }
@@ -308,7 +314,7 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [coreSetFilterOpen]);
+  }, [coreSetFilterOpen, dotsMenuOpen]);
 
   // ── Global ESC key event listener to deselect worker ──
   useEffect(() => {
@@ -1064,7 +1070,18 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                             <span className="wp-search-icon"><SearchIcon /></span>
                             <input type="text" className="wp-search-input"
                               placeholder="Search conditions..." value={conditionSearchQuery}
-                              onChange={e => setConditionSearchQuery(e.target.value)} />
+                              onChange={e => setConditionSearchQuery(e.target.value)}
+                              onFocus={() => setIsConditionSearchFocused(true)}
+                              onBlur={() => setIsConditionSearchFocused(false)} />
+                            {conditionSearchQuery.length > 0 ? (
+                              <span className="wp-search-action-icon" onMouseDown={(e) => { e.preventDefault(); setConditionSearchQuery(''); }}>
+                                <XIcon />
+                              </span>
+                            ) : isConditionSearchFocused ? (
+                              <span className="wp-search-action-icon">
+                                <ArrowRightIcon />
+                              </span>
+                            ) : null}
                           </div>
 
                           {/* Core Set filter dropdown */}
@@ -1145,7 +1162,7 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                             }}>
                               <EditIcon /> Modify Health Conditions
                             </button>
-                            <div className="wp-dots-wrapper">
+                            <div className="wp-dots-wrapper" ref={dotsMenuRef}>
                               <button className={`wp-btn-dots ${dotsMenuOpen ? 'active' : ''}`}
                                 id="btn-overflow-menu"
                                 onClick={() => setDotsMenuOpen(v => !v)}
@@ -1200,9 +1217,12 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                                   <th
                                     className={`wp-th-sortable${sortRules.some(rule => rule.col === 'icf_code') ? ' wp-th-sorted' : ''}`}
                                     onClick={() => handleSort('icf_code')}
-                                    title="Sort by ICF Code (cycles: b first → d first → unsorted)"
-                                  >
-                                    ICF Code {sortIcon('icf_code')}
+                                   >
+                                     ICF Code{' '}
+                                     <QualifierTooltip content={<IcfCodeGuide />} align="left">
+                                       <img src="./question.png" alt="Help" className="wp-help-icon-img" onClick={(e) => e.stopPropagation()} />
+                                     </QualifierTooltip>{' '}
+                                     {sortIcon('icf_code')}
                                   </th>
                                   <th
                                     className={`wp-th-sortable${sortRules.some(rule => rule.col === 'name') ? ' wp-th-sorted' : ''}`}

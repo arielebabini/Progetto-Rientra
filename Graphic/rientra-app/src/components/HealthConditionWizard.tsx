@@ -9,7 +9,7 @@ import {
   type HcChangeItem
 } from '../api/semanticService';
 import { getQualifierTooltip, QUALIFIER_HEADER_TOOLTIP } from '../utils/qualifierUtils';
-import { QualifierTooltip, QualifierHeaderGuide, QualifierBadgeGuide } from './QualifierTooltip';
+import { QualifierTooltip, IcfCodeGuide, QualifierHeaderGuide, QualifierBadgeGuide } from './QualifierTooltip';
 
 type Step = 'select' | 'review' | 'saving' | 'done';
 
@@ -82,9 +82,7 @@ const SmallXIcon = () => (
 );
 
 const SearchIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-  </svg>
+  <img src="./Search.png" alt="Search" className="hc-search-icon-img" />
 );
 
 const ArrowDownIcon = () => (
@@ -1180,7 +1178,12 @@ function QualifierSelector({ val, onChange, allowZero }: { val: number | null, o
 function ReviewTableHeader() {
   return (
     <div className="hc-review-table-header">
-      <div className="col-code">ICF Code</div>
+      <div className="col-code">
+        ICF Code{' '}
+        <QualifierTooltip content={<IcfCodeGuide />} align="left">
+          <img src="./question.png" alt="Help" className="wp-help-icon-img" onClick={(e) => e.stopPropagation()} />
+        </QualifierTooltip>
+      </div>
       <div className="col-name">Code Name</div>
       <div className="col-status">Status</div>
       <div className="col-qualifier">
