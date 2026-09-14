@@ -1,0 +1,166 @@
+import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
+import './WorkersPage.css';
+import { QUALIFIER_SCALE } from '../utils/qualifierUtils';
+
+interface QualifierTooltipProps {
+  children: React.ReactNode;
+  content: React.ReactNode;
+  align?: 'center' | 'right' | 'left';
+  width?: number | string;
+}
+
+export function QualifierTooltip({ children, content, align = 'center', width }: QualifierTooltipProps) {
+  const [visible, setVisible] = useState(false);
+  const [coords, setCoords] = useState<{ top: number; left: number; width: number }>({ top: 0, left: 0, width: 0 });
+
+  const handleMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setCoords({
+      top: rect.top,
+      left: rect.left,
+      width: rect.width,
+    });
+    setVisible(true);
+  };
+
+  const handleMouseLeave = () => {
+    setVisible(false);
+  };
+
+  let leftPos = coords.left + coords.width / 2;
+  let transformX = '-50%';
+  if (align === 'right') {
+    leftPos = coords.left + coords.width;
+    transformX = '-100%';
+  } else if (align === 'left') {
+    leftPos = coords.left;
+    transformX = '0%';
+  }
+
+  const isNearTop = coords.top < 110;
+  const topPos = isNearTop ? coords.top + 30 : coords.top - 8;
+  const transformY = isNearTop ? '0%' : '-100%';
+
+  return (
+    <div
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      style={{ display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle', cursor: 'pointer' }}
+    >
+      {children}
+      {visible && createPortal(
+        <div
+          className="wp-service-tooltip"
+          style={{
+            position: 'fixed',
+            top: topPos,
+            left: Math.max(12, leftPos),
+            transform: `translate(${transformX}, ${transformY})`,
+            zIndex: 99999,
+            pointerEvents: 'none',
+            visibility: 'visible',
+            opacity: 1,
+            width: width ? width : '310px',
+            boxSizing: 'border-box',
+          }}
+        >
+          {content}
+        </div>,
+        document.body
+      )}
+    </div>
+  );
+}
+
+export function QualifierHeaderGuide() {
+  return (
+    <div style={{ width: '100%' }}>
+      <div className="wp-service-tooltip-header">
+        <span className="wp-service-tooltip-title">WHO ICF Qualifier Scale</span>
+        <span className="wp-service-tooltip-status wp-service-tooltip-status--q1">
+          0 – 4 Scale
+        </span>
+      </div>
+      <div className="wp-service-tooltip-msg">
+        Severity of impairment or functional problem:
+      </div>
+      <div className="wp-service-tooltip-stats">
+        <div><span>0 — No impairment:</span> <strong style={{ color: 'rgba(255, 255, 255, 0.7)' }}>0–4%</strong></div>
+        <div><span>1 — Mild impairment:</span> <strong style={{ color: '#4ade80' }}>5–24%</strong></div>
+        <div><span>2 — Moderate impairment:</span> <strong style={{ color: '#fbbf24' }}>25–49%</strong></div>
+        <div><span>3 — Severe impairment:</span> <strong style={{ color: '#fb923c' }}>50–95%</strong></div>
+        <div><span>4 — Complete impairment:</span> <strong style={{ color: '#f87171' }}>96–100%</strong></div>
+      </div>
+    </div>
+  );
+}
+
+export function JobAnalysisQualifierHeaderGuide() {
+  return (
+    <div style={{ width: '100%' }}>
+      <div className="wp-service-tooltip-header">
+        <span className="wp-service-tooltip-title">Skill ICF Qualifier</span>
+        <span className="wp-service-tooltip-status wp-service-tooltip-status--q1">
+          0 – 4+ Scale
+        </span>
+      </div>
+      <div className="wp-service-tooltip-msg">
+        Worker's ICF Impairment Qualifier linked to this O*NET Skill:
+      </div>
+      <div className="wp-service-tooltip-stats">
+        <div><span>0 — No impairment:</span> <strong style={{ color: 'rgba(255, 255, 255, 0.7)' }}>0–4%</strong></div>
+        <div><span>1 — Mild impairment:</span> <strong style={{ color: '#4ade80' }}>5–24%</strong></div>
+        <div><span>2 — Moderate impairment:</span> <strong style={{ color: '#fbbf24' }}>25–49%</strong></div>
+        <div><span>3 — Severe impairment:</span> <strong style={{ color: '#fb923c' }}>50–95%</strong></div>
+        <div><span>4 — Complete impairment:</span> <strong style={{ color: '#f87171' }}>96–100%</strong></div>
+        <div><span>5–6 — High / Extended impact:</span> <strong style={{ color: '#f87171' }}>Severe+</strong></div>
+      </div>
+      <div className="wp-service-tooltip-elapsed" style={{ marginTop: 4, textAlign: 'left', opacity: 0.65 }}>
+        CS (Criticality) = Importance × Qualifier
+      </div>
+    </div>
+  );
+}
+
+export function QualifierBadgeGuide({ q }: { q: number | null | undefined }) {
+  if (q == null) return <div className="wp-service-tooltip-msg">No qualifier assigned</div>;
+  const statusClass = q === 0 ? 'wp-service-tooltip-status--q0' : q === 1 ? 'wp-service-tooltip-status--q1' : q === 2 ? 'wp-service-tooltip-status--q2' : q === 3 ? 'wp-service-tooltip-status--q3' : 'wp-service-tooltip-status--q4';
+  const info = QUALIFIER_SCALE[q];
+
+  if (!info) {
+    return (
+      <div style={{ width: '100%' }}>
+        <div className="wp-service-tooltip-header">
+          <span className="wp-service-tooltip-title">Qualifier Level</span>
+          <span className={`wp-service-tooltip-status ${statusClass}`}>
+            Level {q}
+          </span>
+        </div>
+        <div className="wp-service-tooltip-msg" style={{ fontWeight: 600, color: '#ffffff', marginBottom: 6 }}>
+          Impairment Severity Level {q}
+        </div>
+        <div className="wp-service-tooltip-stats">
+          <div><span>Skill impact:</span> <strong>High ({q})</strong></div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ width: '100%' }}>
+      <div className="wp-service-tooltip-header">
+        <span className="wp-service-tooltip-title">Qualifier Severity</span>
+        <span className={`wp-service-tooltip-status ${statusClass}`}>
+          Level {q}
+        </span>
+      </div>
+      <div className="wp-service-tooltip-msg" style={{ fontWeight: 600, color: '#ffffff', marginBottom: 8 }}>
+        {info.label}
+      </div>
+      <div className="wp-service-tooltip-stats">
+        <div><span>Capacity affected:</span> <strong>{info.percentage}</strong></div>
+      </div>
+    </div>
+  );
+}

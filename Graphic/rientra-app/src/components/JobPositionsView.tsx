@@ -494,7 +494,7 @@ export default function JobPositionsView({
   };
 
   const sortIcon = (col: SortCol) => {
-    if (sortCol !== col) return '⇅';
+    if (sortCol !== col) return <img src="./up-down.png" alt="Sort" className="jp-sort-icon-img" />;
     return sortDir === 'asc' ? '▲' : '▼';
   };
 

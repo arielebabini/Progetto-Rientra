@@ -10,6 +10,8 @@ import {
   type SkillDetailResponse,
   type JobEntry,
 } from '../api/semanticService';
+import { getQualifierTooltip, QUALIFIER_HEADER_TOOLTIP } from '../utils/qualifierUtils';
+import { QualifierTooltip, JobAnalysisQualifierHeaderGuide, QualifierBadgeGuide } from './QualifierTooltip';
 
 
 /* ═══════════════════════════════════════════════════════════════
@@ -469,7 +471,7 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
 
   const sortIcon = (col: SortCol, sorts: SortState) => {
     const idx = sorts.findIndex(s => s.col === col);
-    if (idx === -1) return <span className="ja-sort-icon">⇅</span>;
+    if (idx === -1) return <img src="./up-down.png" alt="Sort" className="ja-sort-icon-img" />;
     const s = sorts[idx];
     const n = sorts.length > 1 ? <sub style={{ fontSize: '0.7em', marginLeft: 1, verticalAlign: 'baseline' }}>{idx + 1}</sub> : null;
     return <span className="ja-sort-badge">{s.dir === 'asc' ? '↑' : '↓'}{n}</span>;
@@ -677,7 +679,12 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                   )}
                   <th className={`ja-th-sort${sorts.some(s => s.col === 'qualifier') ? ' active' : ''}`}
                     onClick={() => doSort('qualifier', sorts, setSorts)}>
-                    Qualifier {sortIcon('qualifier', sorts)}</th>
+                    Qualifier{' '}
+                    <QualifierTooltip content={<JobAnalysisQualifierHeaderGuide />} align="right">
+                      <img src="./question.png" alt="Help" className="wp-help-icon-img" onClick={(e) => e.stopPropagation()} />
+                    </QualifierTooltip>{' '}
+                    {sortIcon('qualifier', sorts)}
+                  </th>
                   {!splitMode && <th>CS</th>}
                   {!splitMode && <th className="ja-th-bar">CS bar</th>}
                   <th className={`ja-th-sort${sorts.some(s => s.col === 'criticality_label') ? ' active' : ''}`}
@@ -718,7 +725,13 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                             <span className={`ja-anchor ja-anchor-${s.anchor}`}>{ANCHOR_ICON[s.anchor] ?? '—'}</span>
                           </td>
                         )}
-                        <td className="ja-td-num">{s.qualifier}</td>
+                        <td className="ja-td-num">
+                          <QualifierTooltip content={<QualifierBadgeGuide q={s.qualifier} />} align="right" width={230}>
+                            <span style={{ display: 'inline-block', padding: '1px 6px', borderRadius: 4, background: 'rgba(255,255,255,0.06)' }}>
+                              {s.qualifier}
+                            </span>
+                          </QualifierTooltip>
+                        </td>
                         {!splitMode && <td className="ja-td-num"><strong style={{ color: col }}>{s.cs}</strong></td>}
                         {!splitMode && (
                           <td className="ja-td-bar">

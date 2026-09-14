@@ -894,15 +894,37 @@
   margin-left: 3px;
 }
 
-.ja-sort-badge {
+.ja-sort-icon-img {
   display: inline-block;
-  background: rgba(255, 255, 255, 0.18);
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+  margin-left: 4px;
+  opacity: 0.5;
+  vertical-align: middle;
+  transition: opacity 0.15s ease;
+}
+
+.ja-th-sort:hover .ja-sort-icon-img {
+  opacity: 0.95;
+}
+
+.ja-sort-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
-  font-size: 0.68em;
+  font-size: 0.62rem;
   font-weight: 700;
-  padding: 0 3px;
+  padding: 0 4px;
+  height: 13px;
+  max-height: 13px;
+  box-sizing: border-box;
   border-radius: 3px;
   margin-left: 3px;
+  vertical-align: middle;
+  line-height: 1;
 }
 
 .ja-th-bar {

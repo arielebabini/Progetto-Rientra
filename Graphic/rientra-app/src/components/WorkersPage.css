@@ -994,8 +994,39 @@
   transition: opacity 0.15s;
 }
 
-.wp-th-sortable:hover .wp-sort-icon {
-  opacity: 0.7;
+.wp-sort-icon-img,
+.jp-sort-icon-img {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+  margin-left: 4px;
+  opacity: 0.5;
+  vertical-align: middle;
+  transition: opacity 0.15s ease;
+}
+
+.wp-th-sortable:hover .wp-sort-icon,
+.wp-th-sortable:hover .wp-sort-icon-img,
+.jp-th-sort:hover .jp-sort-icon-img {
+  opacity: 0.95;
+}
+
+.wp-help-icon-img {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+  vertical-align: middle;
+  margin: 0 3px;
+  opacity: 0.75;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.wp-help-icon-img:hover {
+  opacity: 1;
+  transform: scale(1.12);
 }
 
 .wp-sort-badge {
@@ -1003,15 +1034,18 @@
   align-items: center;
   justify-content: center;
   margin-left: 5px;
-  padding: 1px 5px;
-  background: rgba(255, 255, 255, 0.18);
+  padding: 0 4px;
+  height: 13px;
+  max-height: 13px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
-  border-radius: 4px;
-  font-size: 0.68rem;
+  border-radius: 3px;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0;
   vertical-align: middle;
-  line-height: 1.4;
+  line-height: 1;
 }
 
 
@@ -1803,6 +1837,36 @@
 
 .wp-service-tooltip-status--error {
   background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.wp-service-tooltip-status--q0 {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.wp-service-tooltip-status--q1 {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.wp-service-tooltip-status--q2 {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.wp-service-tooltip-status--q3 {
+  background: rgba(249, 115, 22, 0.15);
+  color: #fb923c;
+  border: 1px solid rgba(249, 115, 22, 0.25);
+}
+
+.wp-service-tooltip-status--q4 {
+  background: rgba(239, 68, 68, 0.18);
   color: #f87171;
   border: 1px solid rgba(239, 68, 68, 0.25);
 }

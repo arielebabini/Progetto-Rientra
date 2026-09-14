@@ -18,6 +18,8 @@ import {
 } from '../api/semanticService';
 import HealthConditionWizard from './HealthConditionWizard';
 import { exportWorkerPdf } from '../utils/pdfGenerator';
+import { getQualifierTooltip, QUALIFIER_HEADER_TOOLTIP } from '../utils/qualifierUtils';
+import { QualifierTooltip, QualifierHeaderGuide, QualifierBadgeGuide } from './QualifierTooltip';
 
 
 /* ─────────────────────────────────────────────
@@ -382,7 +384,7 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
 
   const sortIcon = (col: SortCol) => {
     const ruleIndex = sortRules.findIndex(rule => rule.col === col);
-    if (ruleIndex === -1) return <span className="wp-sort-icon">⇅</span>;
+    if (ruleIndex === -1) return <img src="./up-down.png" alt="Sort" className="wp-sort-icon-img" />;
 
     const rule = sortRules[ruleIndex];
     const label = col === 'icf_code'
@@ -1213,9 +1215,12 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                                   <th
                                     className={`wp-th-sortable${sortRules.some(rule => rule.col === 'eff_qualifier') ? ' wp-th-sorted' : ''}`}
                                     onClick={() => handleSort('eff_qualifier')}
-                                    title="Sort by Qualifier"
                                   >
-                                    Qualifier {sortIcon('eff_qualifier')}
+                                    Qualifier{' '}
+                                    <QualifierTooltip content={<QualifierHeaderGuide />} align="right">
+                                       <img src="./question.png" alt="Help" className="wp-help-icon-img" onClick={(e) => e.stopPropagation()} />
+                                    </QualifierTooltip>{' '}
+                                    {sortIcon('eff_qualifier')}
                                   </th>
                                 </tr>
                               </thead>
@@ -1247,9 +1252,11 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                                       </td>
                                       <td><span className="wp-icf-category" style={{ fontSize: '0.75rem', opacity: 0.8 }}>{(c.core_sets || []).join(', ') || '—'}</span></td>
                                       <td>
-                                        <span className={`wp-qualifier-badge wp-qualifier-badge--eff wp-eff-${eff}`}>
-                                          {eff}
-                                        </span>
+                                          <QualifierTooltip content={<QualifierBadgeGuide q={eff} />} align="right" width={230}>
+                                           <span className={`wp-qualifier-badge wp-qualifier-badge--eff wp-eff-${eff}`}>
+                                             {eff}
+                                           </span>
+                                         </QualifierTooltip>
                                       </td>
                                     </tr>,
                                     isExpanded ? (

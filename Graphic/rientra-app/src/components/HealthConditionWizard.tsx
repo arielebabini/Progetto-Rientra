@@ -8,6 +8,8 @@ import {
   type IcfCodeEntry,
   type HcChangeItem
 } from '../api/semanticService';
+import { getQualifierTooltip, QUALIFIER_HEADER_TOOLTIP } from '../utils/qualifierUtils';
+import { QualifierTooltip, QualifierHeaderGuide, QualifierBadgeGuide } from './QualifierTooltip';
 
 type Step = 'select' | 'review' | 'saving' | 'done';
 
@@ -518,7 +520,7 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
             <p className="hc-wizard-subtitle">
               {step === 'select'
                 ? 'Select additional codes to define the condition of the worker.'
-                : 'Select the qualifier number regarding each ICF code'
+                : 'Select the qualifier number regarding each ICF code (0: No impairment, 1: Mild, 2: Moderate, 3: Severe, 4: Complete)'
               }
             </p>
           </div>
@@ -1162,13 +1164,14 @@ function QualifierSelector({ val, onChange, allowZero }: { val: number | null, o
   return (
     <div className="hc-qualifier-group">
       {options.map(q => (
-        <button
-          key={q}
-          className={`hc-qualifier-btn ${val === q ? 'active' : ''}`}
-          onClick={(e) => { e.stopPropagation(); onChange(q); }}
-        >
-          {q}
-        </button>
+        <QualifierTooltip key={q} content={<QualifierBadgeGuide q={q} />} width={230}>
+          <button
+            className={`hc-qualifier-btn ${val === q ? 'active' : ''}`}
+            onClick={(e) => { e.stopPropagation(); onChange(q); }}
+          >
+            {q}
+          </button>
+        </QualifierTooltip>
       ))}
     </div>
   );
@@ -1180,7 +1183,12 @@ function ReviewTableHeader() {
       <div className="col-code">ICF Code</div>
       <div className="col-name">Code Name</div>
       <div className="col-status">Status</div>
-      <div className="col-qualifier">Qualifier</div>
+      <div className="col-qualifier">
+        Qualifier{' '}
+        <QualifierTooltip content={<QualifierHeaderGuide />} align="right">
+          <img src="./question.png" alt="Help" className="wp-help-icon-img" onClick={(e) => e.stopPropagation()} />
+        </QualifierTooltip>
+      </div>
       <div className="col-prev">Previous</div>
     </div>
   );
