@@ -563,6 +563,7 @@ export default function JobPositionsView({
                 onClick={() => setSelectedJobId(j.id)}
                 role="button"
                 onKeyDown={e => e.key === 'Enter' && setSelectedJobId(j.id)}
+                title={formatLabel(j.id)}
               >
                 <span className="wp-worker-name">{formatLabel(j.id)}</span>
               </li>

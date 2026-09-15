@@ -27,6 +27,12 @@ const XIcon = () => (
   </svg>
 );
 
+const MinusIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12"></line>
+  </svg>
+);
+
 
 /* ═══════════════════════════════════════════════════════════════
    Scatter plot — layout constants
@@ -195,7 +201,12 @@ function ScatterPlot({ matchResults, jobA, jobB, onSelect }: ScatterPlotProps) {
         const leftPos = isOnRightHalf ? px - tooltipWidth - 14 : px + 14;
         const topPos = Math.max(10, Math.min(py - 44, h - 96));
 
-        const icon = r.suitability === 'SUITABLE' ? '✔' : r.suitability === 'SUITABLE WITH PRECAUTIONS' ? '⚠' : '✘';
+        const suitabilityLabel =
+          r.suitability === 'SUITABLE'
+            ? 'Suitable'
+            : r.suitability === 'SUITABLE WITH PRECAUTIONS'
+            ? 'With precautions'
+            : 'Not suitable';
 
         return (
           <div
@@ -260,20 +271,17 @@ function ScatterPlot({ matchResults, jobA, jobB, onSelect }: ScatterPlotProps) {
                 display: 'inline-flex',
                 alignItems: 'center',
                 alignSelf: 'flex-start',
-                gap: '5px',
                 padding: '3px 8px',
                 borderRadius: '6px',
-                fontSize: '0.68rem',
-                fontWeight: 700,
-                letterSpacing: '0.03em',
+                fontSize: '0.72rem',
+                fontWeight: 600,
                 color: r.suitability_color,
                 background: `${r.suitability_color}18`,
                 border: `1px solid ${r.suitability_color}40`,
                 marginTop: '1px',
               }}
             >
-              <span style={{ fontSize: '0.7rem' }}>{icon}</span>
-              <span>{r.suitability}</span>
+              <span>{suitabilityLabel}</span>
             </div>
           </div>
         );
@@ -361,11 +369,30 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
   const [editJobsOpen, setEditJobsOpen] = useState(false);
   const [allOntologyJobs, setAllOntologyJobs] = useState<JobEntry[]>([]);
   const [loadingAllJobs, setLoadingAllJobs] = useState(false);
+  const [initialJobIds, setInitialJobIds] = useState<Set<string>>(new Set());
   const [draftJobIds, setDraftJobIds] = useState<Set<string>>(new Set());
   const [jobSearch, setJobSearch] = useState('');
   const [isJobSearchFocused, setIsJobSearchFocused] = useState(false);
   const [savingJobs, setSavingJobs] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  const addedCount = useMemo(() => {
+    let count = 0;
+    for (const id of draftJobIds) {
+      if (!initialJobIds.has(id)) count++;
+    }
+    return count;
+  }, [draftJobIds, initialJobIds]);
+
+  const removedCount = useMemo(() => {
+    let count = 0;
+    for (const id of initialJobIds) {
+      if (!draftJobIds.has(id)) count++;
+    }
+    return count;
+  }, [draftJobIds, initialJobIds]);
+
+  const hasChanges = addedCount > 0 || removedCount > 0;
 
 
   /* ── Per-worker session cache ──────────────────────────────────────────
@@ -507,8 +534,10 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
     setEditJobsOpen(true);
     setSaveError(null);
     setJobSearch('');
-    // Initialise draft from current match results
-    setDraftJobIds(new Set(matchResults.map(r => r.job_id)));
+    // Initialise initial baseline and draft from current match results
+    const initialIds = new Set(matchResults.map(r => r.job_id));
+    setInitialJobIds(initialIds);
+    setDraftJobIds(new Set(initialIds));
     // Lazy-load full job catalogue only once
     if (allOntologyJobs.length === 0) {
       setLoadingAllJobs(true);
@@ -842,8 +871,17 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                 <strong style={{ color: '#ffffff', fontWeight: 700 }}>{draftJobIds.size}</strong> / {allOntologyJobs.length} selected
               </span>
 
-              {/* Quick actions (Select all / Clear all) */}
+              {/* Quick actions (Reset initial / Select all / Clear all) */}
               <div style={{ display: 'flex', gap: '8px', marginLeft: 'auto' }}>
+                {hasChanges && (
+                  <button
+                    className="ja-modal-action-btn ja-modal-action-btn--reset"
+                    onClick={() => setDraftJobIds(new Set(initialJobIds))}
+                    title="Revert all changes and restore initial selection"
+                  >
+                    Reset initial
+                  </button>
+                )}
                 <button className="ja-modal-action-btn" onClick={() => setDraftJobIds(new Set(allOntologyJobs.map(j => j.id)))}>Select all</button>
                 <button className="ja-modal-action-btn" onClick={() => setDraftJobIds(new Set())}>Clear all</button>
               </div>
@@ -869,27 +907,38 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                     {allOntologyJobs
                       .filter(j => j.label.toLowerCase().includes(jobSearch.toLowerCase()) || j.id.toLowerCase().includes(jobSearch.toLowerCase()))
                       .map(job => {
-                        const checked = draftJobIds.has(job.id);
+                        const isOriginallyAssigned = initialJobIds.has(job.id);
+                        const isChecked = draftJobIds.has(job.id);
+                        const isNewAddition = !isOriginallyAssigned && isChecked;
+                        const isMarkedForRemoval = isOriginallyAssigned && !isChecked;
+
+                        let rowClass = '';
+                        if (isNewAddition) rowClass = 'hc-row-added';
+                        else if (isMarkedForRemoval) rowClass = 'hc-row-removed';
+                        else if (isChecked) rowClass = 'selected-row';
+
                         const toggle = () => setDraftJobIds(prev => {
                           const next = new Set(prev);
-                          if (checked) next.delete(job.id); else next.add(job.id);
+                          if (isChecked) next.delete(job.id); else next.add(job.id);
                           return next;
                         });
+
                         return (
                           <tr
                             key={job.id}
-                            className={checked ? 'selected-row' : ''}
+                            className={rowClass}
                             onClick={toggle}
                           >
                             <td>
-                              <div className={`hc-checkbox ${checked ? 'checked' : ''}`}>
-                                {checked && <CheckIcon />}
+                              <div className={`hc-checkbox ${isChecked ? 'checked' : ''} ${isNewAddition ? 'hc-checkbox-added' : ''} ${isMarkedForRemoval ? 'hc-checkbox-removed' : ''}`}>
+                                {isChecked && <CheckIcon />}
+                                {isMarkedForRemoval && <MinusIcon />}
                               </div>
                             </td>
-                            <td style={{ color: 'rgba(255, 255, 255, 0.9)' }}>
+                            <td style={{ color: isMarkedForRemoval ? 'rgba(255, 255, 255, 0.65)' : 'rgba(255, 255, 255, 0.9)' }}>
                               {job.label}
                             </td>
-                            <td className="hc-table-code" style={{ opacity: checked ? 1 : 0.6 }}>
+                            <td className="hc-table-code" style={{ opacity: isChecked ? 1 : 0.6 }}>
                               {job.id}
                             </td>
                           </tr>
@@ -915,8 +964,18 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
 
           {/* Footer (direct child of hc-wizard-modal, same structure as HealthConditionWizard) */}
           <div className="hc-wizard-footer">
-            <div className="hc-footer-left">
-              {draftJobIds.size} items selected
+            <div className="hc-footer-left" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span>{draftJobIds.size} items selected</span>
+              {addedCount > 0 && (
+                <span className="hc-status-badge hc-badge-add" style={{ padding: '2px 8px', fontSize: '0.75rem' }}>
+                  +{addedCount} added
+                </span>
+              )}
+              {removedCount > 0 && (
+                <span className="hc-status-badge hc-badge-remove" style={{ padding: '2px 8px', fontSize: '0.75rem' }}>
+                  -{removedCount} removed
+                </span>
+              )}
             </div>
             <div className="hc-footer-right">
               <button
@@ -945,29 +1004,91 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
         <>
           {/* KPI strip */}
           <div className="ja-kpi-row">
-            <div className="ja-kpi">
+            <div className="ja-kpi ja-kpi--first">
               <span className="ja-kpi-val">{stats.total}</span>
               <span className="ja-kpi-lbl">Jobs evaluated</span>
+              <div className="ja-legend-tooltip">
+                <div className="ja-legend-tooltip-header">
+                  <span className="ja-legend-tooltip-title">Jobs Evaluated</span>
+                </div>
+                <div className="ja-legend-tooltip-desc">
+                  Total number of job positions from the ontology evaluated for this worker based on current health conditions.
+                </div>
+              </div>
             </div>
+
             <div className="ja-kpi">
               <span className="ja-kpi-val" style={{ color: '#5bbf82' }}>{stats.suitable}</span>
               <span className="ja-kpi-lbl">Suitable</span>
+              <div className="ja-legend-tooltip">
+                <div className="ja-legend-tooltip-header">
+                  <span className="ja-legend-tooltip-title">
+                    <span className="ja-legend-dot" style={{ background: '#22c55e' }} />
+                    Suitable
+                  </span>
+                </div>
+                <div className="ja-legend-tooltip-desc">
+                  Low criticality score and minimal impairment. The worker is fully compatible with this job position under standard operational conditions.
+                </div>
+              </div>
             </div>
+
             <div className="ja-kpi">
               <span className="ja-kpi-val" style={{ color: '#c4a83a' }}>{stats.precaution}</span>
               <span className="ja-kpi-lbl">With precautions</span>
+              <div className="ja-legend-tooltip">
+                <div className="ja-legend-tooltip-header">
+                  <span className="ja-legend-tooltip-title">
+                    <span className="ja-legend-dot" style={{ background: '#f59e0b' }} />
+                    With precautions
+                  </span>
+                </div>
+                <div className="ja-legend-tooltip-desc">
+                  Moderate criticality score. The worker can perform the position with specific ergonomic precautions, assistive devices, or task accommodations.
+                </div>
+              </div>
             </div>
+
             <div className="ja-kpi">
               <span className="ja-kpi-val" style={{ color: '#c04040' }}>{stats.unsuitable}</span>
               <span className="ja-kpi-lbl">Not suitable</span>
+              <div className="ja-legend-tooltip">
+                <div className="ja-legend-tooltip-header">
+                  <span className="ja-legend-tooltip-title">
+                    <span className="ja-legend-dot" style={{ background: '#ef4444' }} />
+                    Not suitable
+                  </span>
+                </div>
+                <div className="ja-legend-tooltip-desc">
+                  High criticality on essential job capabilities. The position exceeds the safety threshold and is not recommended without substantial adaptations.
+                </div>
+              </div>
             </div>
+
             <div className="ja-kpi">
               <span className="ja-kpi-val">{stats.avgGCS.toFixed(1)}%</span>
               <span className="ja-kpi-lbl">Avg GCS</span>
+              <div className="ja-legend-tooltip">
+                <div className="ja-legend-tooltip-header">
+                  <span className="ja-legend-tooltip-title">Average GCS</span>
+                </div>
+                <div className="ja-legend-tooltip-desc">
+                  Average overall criticality score across all evaluated jobs, measuring the impact of health conditions on required job skills.
+                </div>
+              </div>
             </div>
-            <div className="ja-kpi">
+
+            <div className="ja-kpi ja-kpi--last">
               <span className="ja-kpi-val">{stats.avgAISA.toFixed(1)}%</span>
               <span className="ja-kpi-lbl">Avg AISA</span>
+              <div className="ja-legend-tooltip">
+                <div className="ja-legend-tooltip-header">
+                  <span className="ja-legend-tooltip-title">Average AISA</span>
+                </div>
+                <div className="ja-legend-tooltip-desc">
+                  Average percentage of essential skills affected by ICF qualifiers across all evaluated jobs.
+                </div>
+              </div>
             </div>
           </div>
 
@@ -982,48 +1103,6 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
             <div className="ja-tab-content">
               <div className="ja-map-body">
                 <div className="ja-scatter-area">
-                  <div className="ja-scatter-legend">
-                    {[
-                      {
-                        label: 'Not suitable',
-                        color: '#ef4444',
-                        formula: 'GCS > −0.5·AISA + 21',
-                        description: 'High criticality on essential job capabilities. The position exceeds the safety threshold and is not recommended without substantial adaptations.',
-                      },
-                      {
-                        label: 'With precautions',
-                        color: '#f59e0b',
-                        formula: '−0.5·AISA + 15.5 ≤ GCS ≤ 21',
-                        description: 'Moderate criticality score. The worker can perform the position with specific ergonomic precautions, assistive devices, or task accommodations.',
-                      },
-                      {
-                        label: 'Suitable',
-                        color: '#22c55e',
-                        formula: 'GCS < −0.5·AISA + 15.5',
-                        description: 'Low criticality score and minimal impairment. The worker is fully compatible with this job position under standard operational conditions.',
-                      },
-                    ].map(item => (
-                      <span key={item.label} className="ja-legend-item">
-                        <span className="ja-legend-dot" style={{ background: item.color }} />
-                        {item.label}
-                        <div className="ja-legend-tooltip">
-                          <div className="ja-legend-tooltip-header">
-                            <span className="ja-legend-tooltip-title">
-                              <span className="ja-legend-dot" style={{ background: item.color }} />
-                              {item.label}
-                            </span>
-                          </div>
-                          <div className="ja-legend-tooltip-formula-box">
-                            <div className="ja-legend-tooltip-formula-lbl">Threshold</div>
-                            <div className="ja-legend-tooltip-formula-val">{item.formula}</div>
-                          </div>
-                          <div className="ja-legend-tooltip-desc">
-                            {item.description}
-                          </div>
-                        </div>
-                      </span>
-                    ))}
-                  </div>
                   <ScatterPlot
                     matchResults={matchResults}
                     jobA={jobA}
@@ -1054,14 +1133,17 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                       const rankB = rank[b.suitability] ?? 3;
                       if (rankA !== rankB) return rankA - rankB;
                       return a.job_id.localeCompare(b.job_id);
-                    }).map(r => (
-                      <li key={r.job_id} role="option" aria-selected={r.job_id === jobA}
-                        className={`ja-job-item${r.job_id === jobA ? ' selected' : ''}`}
-                        onClick={() => setJobA(r.job_id)}>
-                        <span className="ja-job-dot" style={{ background: r.suitability_color }} />
-                        <span className="ja-job-label">{r.job_id.replace(/_/g, ' ')}</span>
-                      </li>
-                    ))}
+                    }).map(r => {
+                      const fullTitle = r.job_id.replace(/_/g, ' ');
+                      return (
+                        <li key={r.job_id} role="option" aria-selected={r.job_id === jobA}
+                          className={`ja-job-item${r.job_id === jobA ? ' selected' : ''}`}
+                          onClick={() => setJobA(r.job_id)}>
+                          <span className="ja-job-dot" style={{ background: r.suitability_color }} />
+                          <span className="ja-job-label">{fullTitle}</span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </div>

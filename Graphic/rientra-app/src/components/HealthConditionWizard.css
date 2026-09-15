@@ -234,11 +234,12 @@
 
 .hc-wizard-table thead tr {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  height: auto;
 }
 
 .hc-wizard-table th {
-  padding: 8px 16px;
-  font-size: 0.75rem;
+  padding: 5px 16px;
+  font-size: 0.72rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -249,7 +250,8 @@
   top: 0;
   z-index: 10;
   background: #1a2e4a;
-  height: 40px;
+  height: 28px;
+  line-height: 1;
   box-sizing: border-box;
 }
 
@@ -263,7 +265,7 @@
   vertical-align: middle;
 }
 
-.hc-wizard-table tr {
+.hc-wizard-table tbody tr {
   height: 40px;
   box-sizing: border-box;
   transition: background-color 0.15s;
