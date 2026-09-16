@@ -123,13 +123,13 @@ export function JobAnalysisQualifierHeaderGuide() {
   return (
     <div style={{ width: '100%' }}>
       <div className="wp-service-tooltip-header">
-        <span className="wp-service-tooltip-title">Skill ICF Qualifier</span>
+        <span className="wp-service-tooltip-title">Worker ICF Qualifier</span>
         <span className="wp-service-tooltip-status wp-service-tooltip-status--q1">
-          0 – 4+ Scale
+          Worker Impairment
         </span>
       </div>
       <div className="wp-service-tooltip-msg">
-        Worker's ICF Impairment Qualifier linked to this O*NET Skill:
+        Measures the worker's level of impairment or functional limitation for this skill (WHO ICF scale 0–4):
       </div>
       <div className="wp-service-tooltip-stats">
         <div><span>0 — No impairment:</span> <strong style={{ color: 'rgba(255, 255, 255, 0.7)' }}>0–4%</strong></div>
@@ -139,8 +139,43 @@ export function JobAnalysisQualifierHeaderGuide() {
         <div><span>4 — Complete impairment:</span> <strong style={{ color: '#f87171' }}>96–100%</strong></div>
         <div><span>5–6 — High / Extended impact:</span> <strong style={{ color: '#f87171' }}>Severe+</strong></div>
       </div>
-      <div className="wp-service-tooltip-elapsed" style={{ marginTop: 4, textAlign: 'left', opacity: 0.65 }}>
-        CS (Criticality) = Importance × Qualifier
+    </div>
+  );
+}
+
+export function JobAnalysisScoreHeaderGuide() {
+  return (
+    <div style={{ width: '100%' }}>
+      <div className="wp-service-tooltip-header">
+        <span className="wp-service-tooltip-title">Score & Importance</span>
+        <span className="wp-service-tooltip-status wp-service-tooltip-status--q1">
+          Job Requirement
+        </span>
+      </div>
+      <div className="wp-service-tooltip-msg">
+        Measures how essential and relevant this skill or ability is for performing the specific job position (O*NET standard scale 0–100).
+      </div>
+    </div>
+  );
+}
+
+export function JobAnalysisCriticalityHeaderGuide() {
+  return (
+    <div style={{ width: '100%' }}>
+      <div className="wp-service-tooltip-header">
+        <span className="wp-service-tooltip-title">Criticality Score (CS)</span>
+        <span className="wp-service-tooltip-status wp-service-tooltip-status--q1">
+          Combined Impact
+        </span>
+      </div>
+      <div className="wp-service-tooltip-msg">
+        Overall criticality rating for job fit, calculated as:
+      </div>
+      <div className="wp-service-tooltip-stats" style={{ marginBottom: 6 }}>
+        <div><strong style={{ color: '#ffffff' }}>CS = Job Importance × Worker Qualifier</strong></div>
+      </div>
+      <div className="wp-service-tooltip-elapsed" style={{ textAlign: 'left', opacity: 0.75 }}>
+        High values indicate essential job skills where the worker has significant impairment.
       </div>
     </div>
   );

@@ -10,8 +10,13 @@ import {
   type SkillDetailResponse,
   type JobEntry,
 } from '../api/semanticService';
-import { getQualifierTooltip, QUALIFIER_HEADER_TOOLTIP } from '../utils/qualifierUtils';
-import { QualifierTooltip, JobAnalysisQualifierHeaderGuide, QualifierBadgeGuide } from './QualifierTooltip';
+import {
+  QualifierTooltip,
+  JobAnalysisQualifierHeaderGuide,
+  JobAnalysisScoreHeaderGuide,
+  JobAnalysisCriticalityHeaderGuide,
+  QualifierBadgeGuide,
+} from './QualifierTooltip';
 
 const ArrowRightIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -106,6 +111,11 @@ function ScatterPlot({ matchResults, jobA, jobB, onSelect }: ScatterPlotProps) {
   const nsX2 = Math.min(42, X_MAX);   // clip to visible range
   const wpX2 = Math.min(31, X_MAX);
 
+  /* ── Angle & coordinates for threshold line labels ── */
+  const dxPx = (20 / X_MAX) * PW;
+  const dyPx = ((0.5 * 20) / Y_MAX) * PH;
+  const lineAngleDeg = (Math.atan2(dyPx, dxPx) * 180) / Math.PI;
+
   return (
     <div ref={wrapRef} style={{ flex: 1, minHeight: 0, minWidth: 0, position: 'relative' }}>
       <svg
@@ -134,8 +144,33 @@ function ScatterPlot({ matchResults, jobA, jobB, onSelect }: ScatterPlotProps) {
         <g clipPath="url(#ja-clip)">
           {/* NOT SUITABLE boundary */}
           <line x1={toX(0)} y1={toY(21)} x2={toX(nsX2)} y2={toY(Math.max(0, 21 - 0.5 * nsX2))} stroke="#ef4444" strokeWidth="1.8" strokeDasharray="6,4" opacity="0.85" />
+          <text
+            x={toX(18)}
+            y={toY(21 - 0.5 * 18 + 0.6)}
+            transform={`rotate(${lineAngleDeg}, ${toX(18)}, ${toY(21 - 0.5 * 18 + 0.6)})`}
+            fill="#ef4444"
+            fontSize="9"
+            fontWeight="600"
+            letterSpacing="0.04em"
+            opacity="0.9"
+          >
+            Not Suitable threshold
+          </text>
+
           {/* WITH PRECAUTIONS boundary */}
           <line x1={toX(0)} y1={toY(15.5)} x2={toX(wpX2)} y2={toY(Math.max(0, 15.5 - 0.5 * wpX2))} stroke="#f59e0b" strokeWidth="1.8" strokeDasharray="6,4" opacity="0.85" />
+          <text
+            x={toX(11)}
+            y={toY(15.5 - 0.5 * 11 + 0.6)}
+            transform={`rotate(${lineAngleDeg}, ${toX(11)}, ${toY(15.5 - 0.5 * 11 + 0.6)})`}
+            fill="#f59e0b"
+            fontSize="9"
+            fontWeight="600"
+            letterSpacing="0.04em"
+            opacity="0.9"
+          >
+            With Precautions threshold
+          </text>
         </g>
 
         {/* X axis */}
@@ -189,6 +224,39 @@ function ScatterPlot({ matchResults, jobA, jobB, onSelect }: ScatterPlotProps) {
         )}
       </svg>
 
+      {/* Floating Pop-up Styled Legend Card for Threshold Lines */}
+      <div
+        style={{
+          position: 'absolute',
+          top: PAD.t + 8,
+          right: PAD.r + 10,
+          background: '#182c4a',
+          border: '1px solid rgba(255, 255, 255, 0.15)',
+          borderRadius: '8px',
+          padding: '6px 10px',
+          fontSize: '0.68rem',
+          color: '#ffffff',
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
+          pointerEvents: 'none',
+          zIndex: 15,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '4px',
+        }}
+      >
+        <div style={{ fontSize: '0.60rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(255, 255, 255, 0.45)', marginBottom: '1px' }}>
+          Suitability Thresholds
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.68rem' }}>
+          <span style={{ width: '14px', height: '0', borderTop: '2px dashed #ef4444', flexShrink: 0 }} />
+          <span><strong style={{ color: '#ef4444', fontWeight: 600 }}>Red line:</strong> Not suitable threshold</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.68rem' }}>
+          <span style={{ width: '14px', height: '0', borderTop: '2px dashed #f59e0b', flexShrink: 0 }} />
+          <span><strong style={{ color: '#f59e0b', fontWeight: 600 }}>Orange line:</strong> With precautions threshold</span>
+        </div>
+      </div>
+
       {/* Modern Glassmorphism Floating Pop-up */}
       {tooltip && (() => {
         const r = tooltip.result;
@@ -205,8 +273,8 @@ function ScatterPlot({ matchResults, jobA, jobB, onSelect }: ScatterPlotProps) {
           r.suitability === 'SUITABLE'
             ? 'Suitable'
             : r.suitability === 'SUITABLE WITH PRECAUTIONS'
-            ? 'With precautions'
-            : 'Not suitable';
+              ? 'With precautions'
+              : 'Not suitable';
 
         return (
           <div
@@ -351,8 +419,6 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
   const [loadingA, setLoadingA] = useState(false);
   const [menuOpenA, setMenuOpenA] = useState(false);
   const [sortsA, setSortsA] = useState<SortState>([]);
-  const [skillSearchA, setSkillSearchA] = useState('');
-  const [showSearchA, setShowSearchA] = useState(false);
   const [expandedSkillA, setExpandedSkillA] = useState<string | null>(null);
 
   const [splitMode, setSplitMode] = useState(false);
@@ -361,8 +427,6 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
   const [loadingB, setLoadingB] = useState(false);
   const [menuOpenB, setMenuOpenB] = useState(false);
   const [sortsB, setSortsB] = useState<SortState>([]);
-  const [skillSearchB, setSkillSearchB] = useState('');
-  const [showSearchB, setShowSearchB] = useState(false);
   const [expandedSkillB, setExpandedSkillB] = useState<string | null>(null);
 
   /* ── Edit Jobs modal ────────────────────────────────────────────────────── */
@@ -402,16 +466,14 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
   type WorkerSession = {
     jobA: string | null; jobB: string | null; splitMode: boolean;
     sortsA: SortState; sortsB: SortState;
-    skillSearchA: string; skillSearchB: string;
   };
   const sessionCache = useRef<Record<string, WorkerSession>>({});
   // Tracks the current mutable values so the cleanup closure is never stale
   const liveState = useRef<WorkerSession>({
     jobA: null, jobB: null, splitMode: false,
     sortsA: [], sortsB: [],
-    skillSearchA: '', skillSearchB: '',
   });
-  liveState.current = { jobA, jobB, splitMode, sortsA, sortsB, skillSearchA, skillSearchB };
+  liveState.current = { jobA, jobB, splitMode, sortsA, sortsB };
   // Signals the fetch effect NOT to auto-select the first job (restored session exists)
   const skipAutoSelectRef = useRef(false);
 
@@ -436,8 +498,6 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
       setSplitMode(saved.splitMode);
       setSortsA(saved.sortsA);
       setSortsB(saved.sortsB);
-      setSkillSearchA(saved.skillSearchA);
-      setSkillSearchB(saved.skillSearchB);
     } else {
       // First visit — reset to empty; fetch effect will auto-pick first job
       skipAutoSelectRef.current = false;
@@ -446,8 +506,6 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
       setSplitMode(false);
       setSortsA([]);
       setSortsB([]);
-      setSkillSearchA('');
-      setSkillSearchB('');
     }
     // Always clear fetched data — it will be re-fetched for the new worker
     setMatchResults([]);
@@ -455,7 +513,6 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
     setSkillDataB(null);
     setMenuOpenA(false);
     setMenuOpenB(false);
-    setShowSearchB(false);
   }, [workerId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* fetch match results */
@@ -616,20 +673,15 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
     skillData: SkillDetailResponse | null, loading: boolean,
     open: boolean, setOpen: (v: boolean) => void,
     sorts: SortState, setSorts: (s: SortState) => void,
-    search: string, setSearch: (v: string) => void,
-    showSearch: boolean, setShowSearch: (v: boolean) => void,
     expandedSkill: string | null, setExpandedSkill: (id: string | null) => void,
   ) => {
     const result = matchResults.find(r => r.job_id === jobId) ?? null;
     if (!result) return null;
 
-    // Filter
-    const filteredSkills = (skillData?.skills ?? []).filter(s =>
-      s.id.replace(/_/g, ' ').toLowerCase().includes(search.toLowerCase())
-    );
+    const skillsList = skillData?.skills ?? [];
 
     // Sort
-    const sorted = [...filteredSkills].sort((a, b) => {
+    const sorted = [...skillsList].sort((a, b) => {
       for (const { col, dir } of sorts) {
         if (a[col] === b[col]) continue;
         const dirMult = dir === 'asc' ? 1 : -1;
@@ -656,10 +708,14 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
             {splitMode && <span className="ja-split-lbl">{panelId}</span>}
             {renderPicker(panelId, jobId, setJobId, open, setOpen)}
             {splitMode && panelId === 'B' && (
-              <button className="ja-btn-close-split" onClick={toggleSplit} title="Close compare" style={{ marginLeft: 'auto' }}>✕</button>
+              <button className="ja-btn-close-split" onClick={toggleSplit} title="Close compare" style={{ marginLeft: 'auto' }}>
+                <img src="./close.png" alt="Close" className="ja-btn-icon-img" />
+              </button>
             )}
             {!splitMode && panelId === 'A' && (
-              <button className="ja-btn-split" onClick={toggleSplit}>⊞ Compare</button>
+              <button className="ja-btn-split" onClick={toggleSplit}>
+                <img src="./compare.png" alt="Compare" className="ja-btn-icon-img" /> Compare
+              </button>
             )}
           </div>
 
@@ -692,34 +748,20 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
             <table className={`ja-skills-tbl${splitMode ? ' ja-skills-tbl--split' : ''}`} style={{ opacity: loading ? 0.55 : 1, transition: 'opacity 0.2s' }}>
               <thead>
                 <tr>
-                  <th className="ja-th-searchable" onClick={() => !showSearch && setShowSearch(true)}>
-                    {!showSearch && !search ? (
-                      <div className="ja-th-search-lbl">
-                        <span>Skill / Ability</span><span className="ja-search-icon"><img src="./Search.png" alt="Search" className="ja-search-icon-img" /></span>
-                      </div>
-                    ) : (
-                      <div className="ja-th-search-wrap">
-                        <input
-                          autoFocus
-                          className="ja-th-search-input"
-                          value={search}
-                          onChange={e => setSearch(e.target.value)}
-                          onBlur={() => { if (!search) setShowSearch(false); }}
-                          placeholder="Search skill..."
-                        />
-                        {search && (
-                          <span className="ja-th-search-clear" onClick={(e) => { e.stopPropagation(); setSearch(''); setShowSearch(false); }}>✕</span>
-                        )}
-                      </div>
-                    )}
-                  </th>
+                  <th>Skill / Ability</th>
                   <th className={`ja-th-sort${sorts.some(s => s.col === 'score') ? ' active' : ''}`}
                     onClick={() => doSort('score', sorts, setSorts)}>
-                    Score {sortIcon('score', sorts)}</th>
+                    Score{' '}
+                    <QualifierTooltip content={<JobAnalysisScoreHeaderGuide />}>
+                      <img src="./question.png" alt="Help" className="wp-help-icon-img" onClick={(e) => e.stopPropagation()} />
+                    </QualifierTooltip>{' '}
+                    {sortIcon('score', sorts)}
+                  </th>
                   {!splitMode && (
                     <th className={`ja-th-sort${sorts.some(s => s.col === 'anchor') ? ' active' : ''}`}
                       onClick={() => doSort('anchor', sorts, setSorts)}>
-                      Importance {sortIcon('anchor', sorts)}</th>
+                      Importance {sortIcon('anchor', sorts)}
+                    </th>
                   )}
                   <th className={`ja-th-sort${sorts.some(s => s.col === 'qualifier') ? ' active' : ''}`}
                     onClick={() => doSort('qualifier', sorts, setSorts)}>
@@ -729,11 +771,19 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                     </QualifierTooltip>{' '}
                     {sortIcon('qualifier', sorts)}
                   </th>
-                  {!splitMode && <th>CS</th>}
+                  {!splitMode && (
+                    <th>
+                      CS{' '}
+                      <QualifierTooltip content={<JobAnalysisCriticalityHeaderGuide />}>
+                        <img src="./question.png" alt="Help" className="wp-help-icon-img" onClick={(e) => e.stopPropagation()} />
+                      </QualifierTooltip>
+                    </th>
+                  )}
                   {!splitMode && <th className="ja-th-bar">CS bar</th>}
                   <th className={`ja-th-sort${sorts.some(s => s.col === 'criticality_label') ? ' active' : ''}`}
                     onClick={() => doSort('criticality_label', sorts, setSorts)}>
-                    Criticality {sortIcon('criticality_label', sorts)}</th>
+                    Criticality {sortIcon('criticality_label', sorts)}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -1157,12 +1207,12 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                 <div className="ja-detail-split">
                   {jobA && renderSkillsTable(
                     'A', jobA, setJobA, skillDataA, loadingA, menuOpenA, setMenuOpenA,
-                    sortsA, setSortsA, skillSearchA, setSkillSearchA, showSearchA, setShowSearchA,
+                    sortsA, setSortsA,
                     expandedSkillA, setExpandedSkillA,
                   )}
                   {splitMode && jobB && renderSkillsTable(
                     'B', jobB, setJobB, skillDataB, loadingB, menuOpenB, setMenuOpenB,
-                    sortsB, setSortsB, skillSearchB, setSkillSearchB, showSearchB, setShowSearchB,
+                    sortsB, setSortsB,
                     expandedSkillB, setExpandedSkillB,
                   )}
                 </div>

@@ -236,11 +236,7 @@
   width: auto;
   object-fit: contain;
   opacity: 0.85;
-  transition: opacity 0.2s ease;
-}
-
-.footer-logo:hover {
-  opacity: 1;
+  pointer-events: none;
 }
 
 .footer-logo-stiima {

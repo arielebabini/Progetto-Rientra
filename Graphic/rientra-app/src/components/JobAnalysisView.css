@@ -241,6 +241,7 @@
   left: 0;
   transform: translateY(-4px);
 }
+
 .ja-kpi--first:hover .ja-legend-tooltip {
   transform: translateY(0);
 }
@@ -250,6 +251,7 @@
   right: 0;
   transform: translateY(-4px);
 }
+
 .ja-kpi--last:hover .ja-legend-tooltip {
   transform: translateY(0);
 }
@@ -772,20 +774,40 @@
   width: 26px;
   height: 26px;
   cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: rgba(239, 68, 68, 0.75);
-  background: rgba(239, 68, 68, 0.08);
+  color: rgba(255, 255, 255, 0.45);
+  background: transparent;
   border-radius: 6px;
-  border: 1px solid rgba(239, 68, 68, 0.14);
-  transition: background 0.13s, color 0.13s;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
   flex-shrink: 0;
   margin-left: auto;
 }
 
 .ja-btn-close-split:hover {
-  background: rgba(239, 68, 68, 0.18);
-  color: #f87171;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.ja-btn-icon-img {
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.50;
+  transition: opacity 0.14s ease, filter 0.14s ease;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ja-btn-split:hover .ja-btn-icon-img,
+.ja-btn-close-split:hover .ja-btn-icon-img {
+  opacity: 1;
+}
+
+.ja-btn-close-split .ja-btn-icon-img {
+  width: 16px;
+  height: 16px;
 }
 
 /* Skills table wrapper — scrollable rounded card (matches Worker Information table) */
@@ -1171,17 +1193,19 @@
 .ja-desc-row td {
   background: rgba(9, 19, 36, 0.24);
   border-bottom-color: rgba(255, 255, 255, 0.05);
+  vertical-align: middle !important;
 }
 
 .ja-desc-cell {
-  padding: 2px 24px 10px 36px !important;
+  padding: 10px 24px 10px 36px !important;
+  vertical-align: middle !important;
 }
 
 .ja-desc-text {
   margin: 0;
   font-size: 0.84rem;
   color: rgba(255, 255, 255, 0.85);
-  line-height: 1.6;
+  line-height: 1.5;
   max-width: 720px;
 }
 
