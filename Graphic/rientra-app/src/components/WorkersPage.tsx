@@ -16,9 +16,8 @@ import {
   type HealthCondition,
   type ImportWorkersResult,
 } from '../api/semanticService';
-import HealthConditionWizard from './HealthConditionWizard';
+import HealthConditionWizard, { type HealthConditionWizardHandle } from './HealthConditionWizard';
 import { exportWorkerPdf } from '../utils/pdfGenerator';
-import { getQualifierTooltip, QUALIFIER_HEADER_TOOLTIP } from '../utils/qualifierUtils';
 import { QualifierTooltip, IcfCodeGuide, QualifierHeaderGuide, QualifierBadgeGuide } from './QualifierTooltip';
 
 
@@ -259,6 +258,15 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [healthWizardStep, setHealthWizardStep] = useState<'select' | 'review' | 'saving' | 'done'>('select');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const wizardRef = useRef<HealthConditionWizardHandle>(null);
+
+  const handleNavigateWithWizardCheck = (navigateAction: () => void) => {
+    if (isWizardOpen && wizardRef.current) {
+      wizardRef.current.requestClose(navigateAction);
+    } else {
+      navigateAction();
+    }
+  };
 
   // ── Import modal state ────────────────────────────────────────────────────
   type ImportPhase = 'idle' | 'instructions' | 'picking' | 'uploading' | 'done' | 'error';
@@ -579,7 +587,16 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
 
   const activeWorkers = workers.filter(w => !archivedWorkerIds.has(w.id));
   const archivedWorkersList = workers.filter(w => archivedWorkerIds.has(w.id));
-  const displayedWorkers = activeTab === 'active' ? activeWorkers : archivedWorkersList;
+  const displayedWorkers = (activeNav === 'jobs-analysis' || activeTab === 'active')
+    ? activeWorkers
+    : archivedWorkersList;
+
+  // If in Job Analysis view and current selected worker is archived, deselect them
+  useEffect(() => {
+    if (activeNav === 'jobs-analysis' && selectedWorker && archivedWorkerIds.has(selectedWorker.id)) {
+      setSelectedWorker(null);
+    }
+  }, [activeNav, selectedWorker, archivedWorkerIds]);
 
   const filteredWorkers = displayedWorkers
     .filter(w => {
@@ -721,8 +738,8 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
               <ListIcon />
             </button>
           )}
-          <div className="wp-nav-brand" onClick={onNavigateHome} role="button"
-            onKeyDown={e => e.key === 'Enter' && onNavigateHome()}>
+          <div className="wp-nav-brand" onClick={() => handleNavigateWithWizardCheck(onNavigateHome)} role="button"
+            onKeyDown={e => e.key === 'Enter' && handleNavigateWithWizardCheck(onNavigateHome)}>
             <img src="./logo-rientra.png" alt="Rientra Logo" className="wp-nav-logo" />
             <span className="wp-nav-title">RIENTR@</span>
           </div>
@@ -731,13 +748,15 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
           <button
             className="wp-breadcrumb-back-btn"
             onClick={() => {
-              if (navOrigin === 'jobs-positions' && activeNav === 'workers') {
-                setNavOrigin(null);
-                setActiveNav('jobs-positions');
-              } else {
-                setNavOrigin(null);
-                onNavigateHome();
-              }
+              handleNavigateWithWizardCheck(() => {
+                if (navOrigin === 'jobs-positions' && activeNav === 'workers') {
+                  setNavOrigin(null);
+                  setActiveNav('jobs-positions');
+                } else {
+                  setNavOrigin(null);
+                  onNavigateHome();
+                }
+              });
             }}
             aria-label="Back"
           >
@@ -752,8 +771,10 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
               breadcrumbItems.push({
                 label: 'Home',
                 onClick: () => {
-                  setNavOrigin(null);
-                  onNavigateHome();
+                  handleNavigateWithWizardCheck(() => {
+                    setNavOrigin(null);
+                    onNavigateHome();
+                  });
                 }
               });
 
@@ -761,19 +782,31 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                 breadcrumbItems.push({
                   label: 'Job Positions',
                   onClick: () => {
-                    setNavOrigin(null);
-                    setActiveNav('jobs-positions');
+                    handleNavigateWithWizardCheck(() => {
+                      setNavOrigin(null);
+                      setActiveNav('jobs-positions');
+                    });
                   }
                 });
                 breadcrumbItems.push({
                   label: 'Worker Information',
-                  onClick: isWizardOpen ? () => setIsWizardOpen(false) : undefined
+                  onClick: isWizardOpen ? () => {
+                    handleNavigateWithWizardCheck(() => {
+                      setIsWizardOpen(false);
+                      setHealthWizardStep('select');
+                    });
+                  } : undefined
                 });
               } else {
                 const navTitle = activeNav === 'workers' ? 'Worker Information' : activeNav === 'jobs-analysis' ? 'Job Analysis' : 'Job Positions';
                 breadcrumbItems.push({
                   label: navTitle,
-                  onClick: isWizardOpen ? () => setIsWizardOpen(false) : undefined
+                  onClick: isWizardOpen ? () => {
+                    handleNavigateWithWizardCheck(() => {
+                      setIsWizardOpen(false);
+                      setHealthWizardStep('select');
+                    });
+                  } : undefined
                 });
               }
 
@@ -864,6 +897,7 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
             isReady={isReady}
             serviceStatus={serviceStatus}
             serviceError={serviceError}
+            archivedWorkerIds={archivedWorkerIds}
             onRetry={() => { setServiceError(null); poll(); }}
             onSelectWorker={(workerId) => {
               const target = workers.find(w => w.id === workerId);
@@ -888,101 +922,192 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                 opacity: isReady ? 1 : 0.6,
               }}
             >
-          <div className="wp-sidebar-header">
-            <span className="wp-sidebar-title">Workers</span>
-            <button className="wp-icon-button" onClick={() => setIsSidebarOpen(false)} aria-label="Close sidebar">
-              <ListIcon />
-            </button>
-          </div>
-          <div className="wp-search-wrapper">
-            <span className="wp-search-icon"><SearchIcon /></span>
-            <input id="worker-search" type="text" className="wp-search-input"
-              placeholder="Search by ID number" value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              onFocus={() => setIsSearchFocused(true)}
-              onBlur={() => setIsSearchFocused(false)} />
-            {searchQuery.length > 0 ? (
-              <span className="wp-search-action-icon" onMouseDown={(e) => { e.preventDefault(); setSearchQuery(''); }}>
-                <XIcon />
-              </span>
-            ) : isSearchFocused ? (
-              <span className="wp-search-action-icon">
-                <ArrowRightIcon />
-              </span>
-            ) : null}
-          </div>
+              {isWizardOpen && selectedWorker ? (
+                <div className="wp-wizard-sidebar">
+                  <div className="wp-wizard-sidebar-header">
+                    <div className="wp-wizard-sidebar-hero">
+                      <span className="wp-wizard-sidebar-tag">Modifying Health Conditions of</span>
+                      <h3 className="wp-wizard-sidebar-worker-name">
+                        {displayName(selectedWorker)}
+                      </h3>
+                      <span className="wp-wizard-sidebar-worker-id">ID: {selectedWorker.id}</span>
+                    </div>
+                    <button className="wp-icon-button" onClick={() => setIsSidebarOpen(false)} aria-label="Close sidebar">
+                      <ListIcon />
+                    </button>
+                  </div>
 
-          <div className="wp-archive-toggle">
-            <button
-              className={`wp-toggle-btn ${activeTab === 'active' ? 'active' : ''}`}
-              onClick={() => setActiveTab('active')}
-            >
-              Active ({activeWorkers.length})
-            </button>
-            <button
-              className={`wp-toggle-btn ${activeTab === 'archived' ? 'active' : ''}`}
-              onClick={() => setActiveTab('archived')}
-            >
-              <ArchiveIcon /> Archived ({archivedWorkersList.length})
-            </button>
-          </div>
+                  <div className="wp-wizard-sidebar-divider" />
 
-          <div className="wp-sidebar-col-label">ID Number</div>
+                  <div className="wp-wizard-sidebar-section-title">
+                    Quick Tool Tips
+                  </div>
 
-          <ul className="wp-worker-list" id="worker-list">
-            {loadingWorkers && (
-              <li className="wp-worker-item wp-worker-item--skeleton" aria-label="loading">
-                <span className="wp-skeleton-line" />
-              </li>
-            )}
-            {!loadingWorkers && filteredWorkers.map(w => {
-              const isSwitching = switchingWorkerId === w.id;
-              return (
-                <li key={w.id}
-                  className={`wp-worker-item ${selectedWorker?.id === w.id ? 'selected' : ''} ${isSwitching ? 'wp-worker-item--switching' : ''}`}
-                  onClick={() => handleSelectWorker(w)}
-                  role="button"
-                  aria-busy={isSwitching}
-                  onKeyDown={e => e.key === 'Enter' && handleSelectWorker(w)}>
-                  {isSwitching
-                    ? <span className="wp-worker-switching-label">{displayName(w)}<span className="wp-worker-switching-dot" /></span>
-                    : (
+                  <div className="wp-wizard-sidebar-tips-list">
+                    {healthWizardStep === 'select' ? (
                       <>
-                        <span className="wp-worker-name">{displayName(w)}</span>
-                        <button
-                          className="wp-worker-delete-btn"
-                          onClick={(e) => handleDeleteWorker(e, w)}
-                          title="Delete permanently"
-                          aria-label="Delete permanently"
-                        >
-                          <TrashIcon />
-                        </button>
+                        <div className="wp-wizard-tip-item">
+                          <div className="wp-wizard-tip-title">Removing Existing Codes</div>
+                          <div className="wp-wizard-tip-desc">
+                            Mark existing codes for removal by unchecking their box. You will confirm the removal in the next screen.
+                          </div>
+                        </div>
+
+                        <div className="wp-wizard-tip-item">
+                          <div className="wp-wizard-tip-title">Adding New Codes</div>
+                          <div className="wp-wizard-tip-desc">
+                            Browse the available codes and check the box to add them to the worker&apos;s health condition.
+                          </div>
+                        </div>
+
+                        <div className="wp-wizard-tip-item">
+                          <div className="wp-wizard-tip-title">Filters &amp; Search</div>
+                          <div className="wp-wizard-tip-desc">
+                            Use search or filter by Core Set and Category (Body Functions, Activities) to locate relevant ICF codes.
+                          </div>
+                        </div>
+
+                        <div className="wp-wizard-tip-item">
+                          <div className="wp-wizard-tip-title">Qualifier Assignment</div>
+                          <div className="wp-wizard-tip-desc">
+                            You will assign qualifiers in the next screen to new codes and existing codes selected for editing.
+                          </div>
+                        </div>
                       </>
-                    )
-                  }
-                </li>
-              );
-            })}
+                    ) : healthWizardStep === 'review' ? (
+                      <>
+                        <div className="wp-wizard-tip-item">
+                          <div className="wp-wizard-tip-title">Qualifier Assignment</div>
+                          <div className="wp-wizard-tip-desc">
+                            Select the qualifier number regarding each ICF code (0: No impairment, 1: Mild, 2: Moderate, 3: Severe, 4: Complete).
+                          </div>
+                        </div>
 
-            {!loadingWorkers && isReady && filteredWorkers.length === 0 && (
-              <li className="wp-worker-item wp-worker-item--empty">
-                {activeTab === 'archived' && searchQuery.length === 0 ? 'No archived workers' : 'No results'}
-              </li>
-            )}
-          </ul>
+                        <div className="wp-wizard-tip-item">
+                          <div className="wp-wizard-tip-title">Reviewing Modifications</div>
+                          <div className="wp-wizard-tip-desc">
+                            Verify newly added and removed ICF codes along with their assigned qualifiers.
+                          </div>
+                        </div>
 
-          <button
-            className="wp-add-btn"
-            id="btn-add-worker"
-            onClick={handleAddWorker}
-            disabled={importPhase === 'uploading'}
-          >
-            {importPhase === 'uploading'
-              ? <><span className="wp-spinner" style={{ width: 14, height: 14, borderWidth: 2 }} /> Importing…</>
-              : <><PlusIcon /> Add Worker</>
-            }
-          </button>
-        </aside>
+                        <div className="wp-wizard-tip-item">
+                          <div className="wp-wizard-tip-title">Saving &amp; Reasoning</div>
+                          <div className="wp-wizard-tip-desc">
+                            Click Confirm to save changes into the ontology and re-run Pellet reasoning.
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="wp-wizard-tip-item">
+                        <div className="wp-wizard-tip-title">Updating Ontology</div>
+                        <div className="wp-wizard-tip-desc">
+                          Saving modifications and executing semantic inferences over worker profile...
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="wp-sidebar-header">
+                    <span className="wp-sidebar-title">Workers</span>
+                    <button className="wp-icon-button" onClick={() => setIsSidebarOpen(false)} aria-label="Close sidebar">
+                      <ListIcon />
+                    </button>
+                  </div>
+                  <div className="wp-search-wrapper">
+                    <span className="wp-search-icon"><SearchIcon /></span>
+                    <input id="worker-search" type="text" className="wp-search-input"
+                      placeholder="Search by ID number" value={searchQuery}
+                      onChange={e => setSearchQuery(e.target.value)}
+                      onFocus={() => setIsSearchFocused(true)}
+                      onBlur={() => setIsSearchFocused(false)} />
+                    {searchQuery.length > 0 ? (
+                      <span className="wp-search-action-icon" onMouseDown={(e) => { e.preventDefault(); setSearchQuery(''); }}>
+                        <XIcon />
+                      </span>
+                    ) : isSearchFocused ? (
+                      <span className="wp-search-action-icon">
+                        <ArrowRightIcon />
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {activeNav === 'workers' && (
+                    <div className="wp-archive-toggle">
+                      <button
+                        className={`wp-toggle-btn ${activeTab === 'active' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('active')}
+                      >
+                        Active ({activeWorkers.length})
+                      </button>
+                      <button
+                        className={`wp-toggle-btn ${activeTab === 'archived' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('archived')}
+                      >
+                        <ArchiveIcon /> Archived ({archivedWorkersList.length})
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="wp-sidebar-col-label">ID Number</div>
+
+                  <ul className="wp-worker-list" id="worker-list">
+                    {loadingWorkers && (
+                      <li className="wp-worker-item wp-worker-item--skeleton" aria-label="loading">
+                        <span className="wp-skeleton-line" />
+                      </li>
+                    )}
+                    {!loadingWorkers && filteredWorkers.map(w => {
+                      const isSwitching = switchingWorkerId === w.id;
+                      return (
+                        <li key={w.id}
+                          className={`wp-worker-item ${selectedWorker?.id === w.id ? 'selected' : ''} ${isSwitching ? 'wp-worker-item--switching' : ''}`}
+                          onClick={() => handleSelectWorker(w)}
+                          role="button"
+                          aria-busy={isSwitching}
+                          onKeyDown={e => e.key === 'Enter' && handleSelectWorker(w)}>
+                          {isSwitching
+                            ? <span className="wp-worker-switching-label">{displayName(w)}<span className="wp-worker-switching-dot" /></span>
+                            : (
+                              <>
+                                <span className="wp-worker-name">{displayName(w)}</span>
+                                <button
+                                  className="wp-worker-delete-btn"
+                                  onClick={(e) => handleDeleteWorker(e, w)}
+                                  title="Delete permanently"
+                                  aria-label="Delete permanently"
+                                >
+                                  <TrashIcon />
+                                </button>
+                              </>
+                            )
+                          }
+                        </li>
+                      );
+                    })}
+
+                    {!loadingWorkers && isReady && filteredWorkers.length === 0 && (
+                      <li className="wp-worker-item wp-worker-item--empty">
+                        {activeNav === 'workers' && activeTab === 'archived' && searchQuery.length === 0 ? 'No archived workers' : 'No results'}
+                      </li>
+                    )}
+                  </ul>
+
+                  <button
+                    className="wp-add-btn"
+                    id="btn-add-worker"
+                    onClick={handleAddWorker}
+                    disabled={importPhase === 'uploading'}
+                  >
+                    {importPhase === 'uploading'
+                      ? <><span className="wp-spinner" style={{ width: 14, height: 14, borderWidth: 2 }} /> Importing…</>
+                      : <><PlusIcon /> Add Worker</>
+                    }
+                  </button>
+                </>
+              )}
+            </aside>
 
         {/* ── Main Panel ── */}
         <main className="wp-main">
@@ -1044,6 +1169,7 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                     {isWizardOpen ? (
                       <div className="wp-section wp-section--wizard">
                         <HealthConditionWizard
+                          ref={wizardRef}
                           workerId={selectedWorker.id}
                           currentConditions={conditions}
                           allCoreSets={availableCoreSets}

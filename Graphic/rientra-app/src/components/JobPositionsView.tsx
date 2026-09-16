@@ -203,6 +203,7 @@ interface JobPositionsViewProps {
   isReady?: boolean;
   serviceStatus?: any;
   serviceError?: string | null;
+  archivedWorkerIds?: Set<string>;
   onRetry?: () => void;
   onSelectWorker?: (workerId: string) => void;
   isSidebarOpen?: boolean;
@@ -215,6 +216,7 @@ export default function JobPositionsView({
   isReady = true,
   serviceStatus,
   serviceError,
+  archivedWorkerIds,
   onRetry,
   onSelectWorker,
   isSidebarOpen = true,
@@ -346,8 +348,12 @@ export default function JobPositionsView({
 
   const evaluatedWorkers = useMemo(() => {
     if (!selectedJobId) return [];
-    return workers.filter(w => w.evaluated_for_jobs && w.evaluated_for_jobs.includes(selectedJobId));
-  }, [workers, selectedJobId]);
+    return workers.filter(
+      w => (!archivedWorkerIds || !archivedWorkerIds.has(w.id)) &&
+           w.evaluated_for_jobs &&
+           w.evaluated_for_jobs.includes(selectedJobId)
+    );
+  }, [workers, selectedJobId, archivedWorkerIds]);
 
   const filteredEvaluatedWorkers = useMemo(() => {
     if (!workerSearchQuery.trim()) return evaluatedWorkers;

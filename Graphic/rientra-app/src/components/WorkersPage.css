@@ -573,6 +573,11 @@
   overflow: hidden;
 }
 
+.wp-panel:has(.wp-section--wizard) {
+  padding: 20px 24px 14px 24px;
+  gap: 0;
+}
+
 /* ── Content Fade for Worker Change ── */
 .wp-content-fade {
   display: flex;
@@ -683,6 +688,11 @@
   gap: 0;
   margin: 0;
   overflow: visible;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Scrollable variant — used when the entire section content must scroll
@@ -2555,4 +2565,112 @@
 .wp-pdf-toast-close:hover {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.08);
+}
+
+/* ─────────────────────────────────────────────
+   Wizard Contextual Sidebar
+───────────────────────────────────────────── */
+.wp-wizard-sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+  gap: 8px;
+  animation: contentFadeIn 0.25s ease-out;
+}
+
+.wp-wizard-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.wp-wizard-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 99px;
+}
+
+.wp-wizard-sidebar-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wp-wizard-sidebar-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  text-align: left;
+}
+
+.wp-wizard-sidebar-tag {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #4fa8db;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.wp-wizard-sidebar-worker-name {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  margin: 6px 0 0 0;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.wp-wizard-sidebar-worker-id {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.45);
+  margin-top: 4px;
+}
+
+.wp-wizard-sidebar-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 10px 0 14px 0;
+}
+
+.wp-wizard-sidebar-section-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  margin-top: 2px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.wp-wizard-sidebar-tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 16px;
+  text-align: left;
+}
+
+.wp-wizard-tip-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+}
+
+.wp-wizard-tip-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+  letter-spacing: -0.01em;
+}
+
+.wp-wizard-tip-desc {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: left;
 }

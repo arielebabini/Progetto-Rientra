@@ -1,6 +1,7 @@
-import { useState, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef, forwardRef, useImperativeHandle, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import './HealthConditionWizard.css';
+import './UploadOntologyModal.css';
 import {
   fetchAllIcfCodes,
   updateHealthConditions,
@@ -8,8 +9,7 @@ import {
   type IcfCodeEntry,
   type HcChangeItem
 } from '../api/semanticService';
-import { getQualifierTooltip, QUALIFIER_HEADER_TOOLTIP } from '../utils/qualifierUtils';
-import { QualifierTooltip, IcfCodeGuide, QualifierHeaderGuide, QualifierBadgeGuide } from './QualifierTooltip';
+import { QualifierTooltip, IcfCodeGuide, QualifierHeaderGuide } from './QualifierTooltip';
 
 type Step = 'select' | 'review' | 'saving' | 'done';
 
@@ -19,7 +19,11 @@ type ParsedDescription = {
   exclusion: string;
 };
 
-interface HealthConditionWizardProps {
+export interface HealthConditionWizardHandle {
+  requestClose: (onProceed?: () => void) => boolean;
+}
+
+export interface HealthConditionWizardProps {
   workerId: string;
   currentConditions: HealthCondition[];
   allCoreSets: string[];   // passed in from WorkersPage (already fetched & working)
@@ -123,7 +127,10 @@ function parseConditionDescription(description: string): ParsedDescription {
   return { main, inclusion, exclusion };
 }
 
-export default function HealthConditionWizard({ workerId, currentConditions, allCoreSets, onClose, onSaved, onStepChange }: HealthConditionWizardProps) {
+const HealthConditionWizard = forwardRef<HealthConditionWizardHandle, HealthConditionWizardProps>(function HealthConditionWizard(
+  { workerId, currentConditions, allCoreSets, onClose, onSaved, onStepChange }: HealthConditionWizardProps,
+  ref
+) {
   const [step, setStep] = useState<Step>('select');
   const [allIcfCodes, setAllIcfCodes] = useState<IcfCodeEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -142,6 +149,8 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
   const [showMissingValueToast, setShowMissingValueToast] = useState(false);
   const [showSavedToast, setShowSavedToast] = useState(false);
   const [showDiscardPopup, setShowDiscardPopup] = useState(false);
+  const [validationAttempted, setValidationAttempted] = useState(false);
+  const [pendingProceedCallback, setPendingProceedCallback] = useState<(() => void) | null>(null);
   const [scrollToastDismissedStep, setScrollToastDismissedStep] = useState<Step | null>(null);
   const coreSetFilterRef = useRef<HTMLDivElement>(null);
   const categoryFilterRef = useRef<HTMLDivElement>(null);
@@ -156,10 +165,21 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
   ];
 
   // Set of icf_codes that are checked (including currently assigned + newly selected)
-  const [selectedCodes, setSelectedCodes] = useState<Set<string>>(new Set());
+  const [selectedCodes, setSelectedCodes] = useState<Set<string>>(() => {
+    return new Set((currentConditions || []).map(c => c.icf_code));
+  });
 
   // Map of icf_code -> new qualifier assigned in Step 2. Defaulting to null.
-  const [assignedQualifiers, setAssignedQualifiers] = useState<Record<string, number | null>>({});
+  const [assignedQualifiers, setAssignedQualifiers] = useState<Record<string, number | null>>(() => {
+    const initialQuals: Record<string, number | null> = {};
+    (currentConditions || []).forEach(c => {
+      if (!(c.icf_code in initialQuals)) {
+        const q = c.bf_qualifier ?? c.ap1_qualifier ?? null;
+        initialQuals[c.icf_code] = q;
+      }
+    });
+    return initialQuals;
+  });
 
   useEffect(() => {
     onStepChange?.(step);
@@ -235,9 +255,10 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
     // initialize qualifiers
     const initialQuals: Record<string, number | null> = {};
     currentConditions.forEach(c => {
-      // Fallback logic, we're editing BF Qualifier mostly
-      const q = c.bf_qualifier ?? c.ap1_qualifier ?? null;
-      if (q !== null) initialQuals[c.icf_code] = q;
+      if (!(c.icf_code in initialQuals)) {
+        const q = c.bf_qualifier ?? c.ap1_qualifier ?? null;
+        initialQuals[c.icf_code] = q;
+      }
     });
     setAssignedQualifiers(initialQuals);
 
@@ -285,7 +306,30 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [allCoreSets, allIcfCodes, currentConditions]);
 
-  const currentSet = useMemo(() => new Set(currentConditions.map(c => c.icf_code)), [currentConditions]);
+  const currentConditionMap = useMemo(() => {
+    const map = new Map<string, HealthCondition>();
+    for (const c of currentConditions || []) {
+      if (!map.has(c.icf_code)) {
+        map.set(c.icf_code, c);
+      }
+    }
+    return map;
+  }, [currentConditions]);
+
+  const currentSet = useMemo(() => new Set(currentConditionMap.keys()), [currentConditionMap]);
+
+  const getPreviousQualifier = useCallback((icfCode: string) => {
+    const currentCondition = currentConditionMap.get(icfCode);
+    if (!currentCondition) return null;
+    return currentCondition.bf_qualifier ?? currentCondition.ap1_qualifier ?? null;
+  }, [currentConditionMap]);
+
+  const hasQualifierChanged = useCallback((icfCode: string) => {
+    const previousQualifier = getPreviousQualifier(icfCode);
+    const nextQualifier = assignedQualifiers[icfCode] ?? null;
+    if (previousQualifier === null || nextQualifier === null) return false;
+    return previousQualifier !== nextQualifier;
+  }, [getPreviousQualifier, assignedQualifiers]);
 
   const addedCount = useMemo(() => {
     let count = 0;
@@ -297,11 +341,30 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
 
   const removedCount = useMemo(() => {
     let count = 0;
-    for (const c of currentConditions) {
-      if (!selectedCodes.has(c.icf_code)) count++;
+    for (const code of currentSet) {
+      if (!selectedCodes.has(code)) count++;
     }
     return count;
-  }, [selectedCodes, currentConditions]);
+  }, [selectedCodes, currentSet]);
+
+  const editedCount = useMemo(() => {
+    if (step === 'select') return 0;
+    let count = 0;
+    for (const code of currentSet) {
+      if (selectedCodes.has(code) && hasQualifierChanged(code)) {
+        count++;
+      }
+    }
+    return count;
+  }, [step, currentSet, selectedCodes, hasQualifierChanged]);
+
+  const changeSummaryText = useMemo(() => {
+    const parts: string[] = [];
+    if (removedCount > 0) parts.push(`${removedCount} remove`);
+    if (editedCount > 0) parts.push(`${editedCount} edit`);
+    if (addedCount > 0) parts.push(`${addedCount} add`);
+    return parts.join(' ');
+  }, [removedCount, editedCount, addedCount]);
 
   const filteredCodes = useMemo(() => {
     const q = search.toLowerCase();
@@ -335,7 +398,7 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
     setAssignedQualifiers(prev => ({ ...prev, [code]: q }));
   };
 
-  const hasUnsavedChanges = () => {
+  const hasUnsavedChanges = useCallback(() => {
     const currentMap = new Map(currentConditions.map(c => [c.icf_code, c]));
     for (const c of currentConditions) {
       if (!selectedCodes.has(c.icf_code)) return true;
@@ -347,10 +410,25 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
       if (oldQual !== newQual) return true;
     }
     return false;
-  };
+  }, [currentConditions, selectedCodes, assignedQualifiers]);
+
+  useImperativeHandle(ref, () => ({
+    requestClose: (onProceed?: () => void) => {
+      if (step !== 'saving' && step !== 'done' && hasUnsavedChanges()) {
+        setPendingProceedCallback(() => onProceed || null);
+        setShowDiscardPopup(true);
+        return false;
+      } else {
+        onClose();
+        if (onProceed) onProceed();
+        return true;
+      }
+    }
+  }), [step, hasUnsavedChanges, onClose]);
 
   const handleCloseClick = () => {
     if (step !== 'saving' && step !== 'done' && hasUnsavedChanges()) {
+      setPendingProceedCallback(null);
       setShowDiscardPopup(true);
     } else {
       onClose();
@@ -360,6 +438,7 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
   const handleConfirm = async () => {
     if (step === 'select') {
       setStep('review');
+      setValidationAttempted(false);
       return;
     }
 
@@ -367,15 +446,18 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
       const hasMissing = Array.from(selectedCodes).some(code => assignedQualifiers[code] == null);
       const hasMissingNewCodeValue = Array.from(selectedCodes).some(code => !currentSet.has(code) && assignedQualifiers[code] == null);
       if (hasMissing) {
+        setValidationAttempted(true);
         setShowMissingValueToast(hasMissingNewCodeValue);
-        const container = document.querySelector('.hc-wizard-review-container');
-        const firstErrorEl = document.querySelector('.hc-row-error');
-        if (container && firstErrorEl) {
-          const containerRect = container.getBoundingClientRect();
-          const elRect = firstErrorEl.getBoundingClientRect();
-          const offsetTop = container.scrollTop + (elRect.top - containerRect.top) - (containerRect.height / 2) + (elRect.height / 2);
-          container.scrollTo({ top: offsetTop, behavior: 'smooth' });
-        }
+        setTimeout(() => {
+          const container = document.querySelector('.hc-wizard-review-container');
+          const firstErrorEl = document.querySelector('.hc-row-error');
+          if (container && firstErrorEl) {
+            const containerRect = container.getBoundingClientRect();
+            const elRect = firstErrorEl.getBoundingClientRect();
+            const offsetTop = container.scrollTop + (elRect.top - containerRect.top) - (containerRect.height / 2) + (elRect.height / 2);
+            container.scrollTo({ top: offsetTop, behavior: 'smooth' });
+          }
+        }, 0);
         return;
       }
 
@@ -387,9 +469,9 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
       const changes: HcChangeItem[] = [];
 
       // Find removals (was in current, but not in selected)
-      for (const c of currentConditions) {
-        if (!selectedCodes.has(c.icf_code)) {
-          changes.push({ icf_code: c.icf_code, action: 'remove', qualifier: null });
+      for (const code of currentSet) {
+        if (!selectedCodes.has(code)) {
+          changes.push({ icf_code: code, action: 'remove', qualifier: null });
         }
       }
 
@@ -417,12 +499,8 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
 
       try {
         await updateHealthConditions(workerId, changes);
-        setShowSavedToast(true);
-        setStep('done');
-        setTimeout(() => {
-          onSaved();
-          onClose();
-        }, 1800);
+        onClose();
+        onSaved();
       } catch (err: any) {
         setError(err.message || 'Failed to save changes.');
         setStep('review');
@@ -435,17 +513,6 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
   const filterReview = (c: { icf_code: string; icf_name?: string }) => {
     if (!reviewSearchQuery) return true;
     return c.icf_code.toLowerCase().includes(reviewSearchQuery) || (c.icf_name || '').toLowerCase().includes(reviewSearchQuery);
-  };
-
-  const getPreviousQualifier = (icfCode: string) => {
-    const currentCondition = currentConditions.find(x => x.icf_code === icfCode);
-    return currentCondition?.bf_qualifier ?? currentCondition?.ap1_qualifier ?? null;
-  };
-
-  const hasQualifierChanged = (icfCode: string) => {
-    const previousQualifier = getPreviousQualifier(icfCode);
-    const nextQualifier = assignedQualifiers[icfCode] ?? null;
-    return previousQualifier !== null && nextQualifier !== null && previousQualifier !== nextQualifier;
   };
 
   const getReviewDescription = (icfCode: string) => {
@@ -518,7 +585,7 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
             <p className="hc-wizard-subtitle">
               {step === 'select'
                 ? 'Select additional codes to define the condition of the worker.'
-                : 'Select the qualifier number regarding each ICF code (0: No impairment, 1: Mild, 2: Moderate, 3: Severe, 4: Complete)'
+                : 'Select the qualifier number regarding each ICF code.'
               }
             </p>
           </div>
@@ -821,9 +888,8 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
 
           {step === 'review' && (
             <>
-              <div className="hc-review-toolbar">
-                <h4 className="hc-group-title hc-group-title--toolbar">Codes to be modified</h4>
-                <div className="hc-search-wrapper hc-search-wrapper--review">
+              <div className="hc-wizard-toolbar">
+                <div className="hc-search-wrapper">
                   <span className="hc-search-icon"><SearchIcon /></span>
                   <input
                     type="text"
@@ -865,8 +931,14 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
                             description={description}
                             parsedDescription={parsedDescription}
                             isExpanded={isExpanded}
-                            isError={assignedQualifiers[c.icf_code] == null}
-                            statusBadge={<span className="hc-status-badge hc-badge-modify">Modification</span>}
+                            isError={validationAttempted && assignedQualifiers[c.icf_code] == null}
+                            statusBadge={
+                              showPrevious ? (
+                                <span className="hc-status-badge hc-badge-modify">Modified</span>
+                              ) : (
+                                <span className="hc-status-dash">—</span>
+                              )
+                            }
                             qualifierContent={(
                               <QualifierSelector
                                 val={assignedQualifiers[c.icf_code] ?? null}
@@ -874,7 +946,7 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
                                 allowZero={true}
                               />
                             )}
-                            previousContent={showPrevious ? prevQ : '-'}
+                            previousContent={showPrevious ? (prevQ ?? '-') : '-'}
                             onToggle={() => toggleReviewExpansion(c.icf_code)}
                           />
                         );
@@ -900,12 +972,13 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
                             description={description}
                             parsedDescription={parsedDescription}
                             isExpanded={isExpanded}
-                            isError={assignedQualifiers[c.icf_code] == null}
+                            isError={validationAttempted && assignedQualifiers[c.icf_code] == null}
                             statusBadge={<span className="hc-status-badge hc-badge-add">New addition</span>}
                             qualifierContent={(
                               <QualifierSelector
                                 val={assignedQualifiers[c.icf_code] ?? null}
                                 onChange={(q) => handleQualifierSelect(c.icf_code, q)}
+                                allowZero={true}
                               />
                             )}
                             previousContent={'-'}
@@ -926,6 +999,7 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
                         const isExpanded = expandedReviewCode === c.icf_code;
                         const description = c.description || '';
                         const parsedDescription = parseConditionDescription(description);
+                        const prevQ = c.bf_qualifier ?? c.ap1_qualifier ?? '-';
                         return (
                           <ReviewExpandableRow
                             key={c.icf_code}
@@ -937,7 +1011,7 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
                             isDimmed={true}
                             statusBadge={<span className="hc-status-badge hc-badge-remove">For removal</span>}
                             qualifierContent={'-'}
-                            previousContent={'-'}
+                            previousContent={prevQ}
                             onToggle={() => toggleReviewExpansion(c.icf_code)}
                           />
                         );
@@ -976,26 +1050,27 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
         {/* Footer */}
         {step !== 'saving' && step !== 'done' && (
           <div className="hc-wizard-footer">
-            {step === 'select' ? (
-              <div className="hc-footer-left" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span>{selectedCodes.size} items selected</span>
-                {addedCount > 0 && (
-                  <span className="hc-status-badge hc-badge-add" style={{ padding: '2px 8px', fontSize: '0.75rem' }}>
-                    +{addedCount} added
-                  </span>
-                )}
-                {removedCount > 0 && (
-                  <span className="hc-status-badge hc-badge-remove" style={{ padding: '2px 8px', fontSize: '0.75rem' }}>
-                    -{removedCount} removed
-                  </span>
-                )}
-              </div>
-            ) : (
-              <div className="hc-footer-left">
-                <button className="hc-btn-secondary" onClick={() => setStep('select')}>Back</button>
-              </div>
-            )}
+            <div className="hc-footer-left">
+              {step !== 'select' && (
+                <button
+                  className="hc-btn-secondary"
+                  onClick={() => {
+                    setStep('select');
+                    setValidationAttempted(false);
+                    setShowMissingValueToast(false);
+                  }}
+                >
+                  Back
+                </button>
+              )}
+            </div>
             <div className="hc-footer-right">
+              <div className="hc-footer-summary">
+                <span className="hc-footer-summary-title">{selectedCodes.size} codes selected</span>
+                {changeSummaryText ? (
+                  <span className="hc-footer-summary-sub">{changeSummaryText}</span>
+                ) : null}
+              </div>
               <button
                 className="hc-btn-primary"
                 onClick={handleConfirm}
@@ -1004,7 +1079,7 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
                   (step === 'select' && selectedCodes.size === 0)
                 }
               >
-                {step === 'select' ? 'Next' : 'Confirm'}
+                {step === 'select' ? 'Continue' : 'Confirm'}
               </button>
             </div>
           </div>
@@ -1061,13 +1136,41 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
       </div>
 
       {showDiscardPopup && createPortal(
-        <div className="hc-discard-overlay">
-          <div className="hc-discard-popup">
-            <h3 className="hc-discard-title">Discard unsaved changes?</h3>
-            <p className="hc-discard-text">Your changes haven't been saved. Any modification you have made will be lost if you leave this screen.</p>
-            <div className="hc-discard-actions">
-              <button className="hc-discard-btn-continue" onClick={() => setShowDiscardPopup(false)}>Continue Editing</button>
-              <button className="hc-discard-btn-discard" onClick={onClose}>Discard Changes</button>
+        <div className="uom-overlay" style={{ zIndex: 100000 }}>
+          <div className="uom-container" style={{ maxWidth: 460 }}>
+            <div className="uom-content">
+              <div className="uom-icon-wrapper" style={{ borderColor: 'rgba(239, 68, 68, 0.3)' }}>
+                <svg className="uom-icon uom-icon-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <h2 className="uom-title">Discard unsaved changes?</h2>
+              <p className="uom-description" style={{ marginBottom: 24, fontSize: '0.85rem' }}>
+                Your changes haven't been saved. Any modification you have made will be lost if you leave this screen.
+              </p>
+              <div className="uom-actions">
+                <button
+                  className="uom-btn-primary"
+                  onClick={() => {
+                    setShowDiscardPopup(false);
+                    setPendingProceedCallback(null);
+                  }}
+                >
+                  Continue Editing
+                </button>
+                <button
+                  className="uom-btn-secondary"
+                  onClick={() => {
+                    const cb = pendingProceedCallback;
+                    setShowDiscardPopup(false);
+                    setPendingProceedCallback(null);
+                    onClose();
+                    if (cb) cb();
+                  }}
+                >
+                  Discard Changes
+                </button>
+              </div>
             </div>
           </div>
         </div>,
@@ -1075,7 +1178,9 @@ export default function HealthConditionWizard({ workerId, currentConditions, all
       )}
     </div>
   );
-}
+});
+
+export default HealthConditionWizard;
 
 function ReviewExpandableRow({
   icfCode,
@@ -1157,19 +1262,19 @@ function ReviewExpandableRow({
 }
 
 // Inline helper for the 1-4 (or 0-4) toggle buttons
-function QualifierSelector({ val, onChange, allowZero }: { val: number | null, onChange: (v: number) => void, allowZero?: boolean }) {
+function QualifierSelector({ val, onChange, allowZero = true }: { val: number | null, onChange: (v: number) => void, allowZero?: boolean }) {
   const options = allowZero ? [0, 1, 2, 3, 4] : [1, 2, 3, 4];
   return (
     <div className="hc-qualifier-group">
       {options.map(q => (
-        <QualifierTooltip key={q} content={<QualifierBadgeGuide q={q} />} width={230}>
-          <button
-            className={`hc-qualifier-btn ${val === q ? 'active' : ''}`}
-            onClick={(e) => { e.stopPropagation(); onChange(q); }}
-          >
-            {q}
-          </button>
-        </QualifierTooltip>
+        <button
+          key={q}
+          type="button"
+          className={`hc-qualifier-btn ${val === q ? 'active' : ''}`}
+          onClick={(e) => { e.stopPropagation(); onChange(q); }}
+        >
+          {q}
+        </button>
       ))}
     </div>
   );

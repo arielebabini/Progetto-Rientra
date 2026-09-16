@@ -54,6 +54,37 @@ try:
         Thing,
         owl_world,
     )
+    import sqlite3
+    import owlready2.triplelite
+
+    _orig_abbreviate = owlready2.triplelite.Graph._abbreviate
+    _orig_restore_iri = owlready2.triplelite.Graph.restore_iri
+
+    def _safe_abbreviate(self, iri, create_if_missing=True):
+        r = self.execute("SELECT storid FROM resources WHERE iri=? LIMIT 1", (iri,)).fetchone()
+        if r:
+            return r[0]
+        if create_if_missing:
+            try:
+                storid = self.execute("UPDATE store SET current_resource=current_resource+1").execute("SELECT current_resource FROM store").fetchone()[0]
+                self.execute("INSERT INTO resources VALUES (?,?)", (storid, iri))
+                return storid
+            except (sqlite3.IntegrityError, Exception):
+                r2 = self.execute("SELECT storid FROM resources WHERE iri=? LIMIT 1", (iri,)).fetchone()
+                if r2:
+                    return r2[0]
+                raise
+        return None
+
+    def _safe_restore_iri(self, storid, iri):
+        try:
+            self.execute("INSERT INTO resources VALUES (?,?)", (storid, iri))
+        except sqlite3.IntegrityError:
+            pass
+
+    owlready2.triplelite.Graph._abbreviate = _safe_abbreviate
+    owlready2.triplelite.Graph.restore_iri = _safe_restore_iri
+
 except ImportError as exc:
     raise ImportError(
         "owlready2 is not installed. Run: pip install owlready2\n"
@@ -642,11 +673,14 @@ def _load_ontology(path: str, reload: bool = False):
 
 def _run_pellet(onto) -> Optional[float]:
     """
-    Run Pellet via owlready2; handle ICF inheritance cycles gracefully.
+    Run Pellet via owlready2; handle ICF inheritance cycles and unmapped entity storids gracefully.
     Returns elapsed seconds if Pellet reported them, else None.
     """
+    import owlready2.reasoning as _owl_reasoning
+
     ThingMeta = type(Thing)
     orig_setattr = ThingMeta.__setattr__
+    orig_apply_reasoning = _owl_reasoning._apply_reasoning_results
 
     def patched_setattr(self, name, value):
         if name == "__bases__":
@@ -658,8 +692,15 @@ def _run_pellet(onto) -> Optional[float]:
         else:
             orig_setattr(self, name, value)
 
+    def safe_apply_reasoning_results(world, ontology, debug, new_parents, new_equivs, entity_2_type):
+        safe_parents = {k: [p for p in v if p is not None] for k, v in new_parents.items() if k is not None}
+        safe_equivs  = {k: [e for e in v if e is not None] for k, v in new_equivs.items() if k is not None}
+        safe_entity_2_type = {k: v for k, v in entity_2_type.items() if k is not None}
+        return orig_apply_reasoning(world, ontology, debug, safe_parents, safe_equivs, safe_entity_2_type)
+
     try:
-        ThingMeta.__setattr__ = patched_setattr  # type: ignore[assignment]  # intentional monkey-patch, reverted in finally
+        ThingMeta.__setattr__ = patched_setattr  # type: ignore[assignment]
+        _owl_reasoning._apply_reasoning_results = safe_apply_reasoning_results
         stderr_buf = io.StringIO()
         with contextlib.redirect_stderr(stderr_buf):
             with onto:
@@ -679,6 +720,7 @@ def _run_pellet(onto) -> Optional[float]:
         raise RuntimeError(f"Pellet error: {exc}") from exc
     finally:
         ThingMeta.__setattr__ = orig_setattr
+        _owl_reasoning._apply_reasoning_results = orig_apply_reasoning
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -883,13 +925,10 @@ def get_health_conditions(worker_id: str) -> dict:
     """)
 
     conditions = []
-    seen_icf   = set()
+    seen_codes = set()
     import re as _re
     for icf, desc_raw, bfq_raw, ap1q_raw in rows:
         full_id  = local_name(icf)
-        if full_id in seen_icf:
-            continue
-        seen_icf.add(full_id)
 
         # Split compound identifiers like "b1408-AuditoryAttention"
         # into pure code ("b1408") and embedded name ("AuditoryAttention").
@@ -900,6 +939,10 @@ def get_health_conditions(worker_id: str) -> dict:
         else:
             icf_code      = full_id
             embedded_name = ""
+
+        if icf_code in seen_codes:
+            continue
+        seen_codes.add(icf_code)
 
         # Prefer explicit ontology rdfs:label; fall back to the embedded name part
         labels   = getattr(icf, "label", [])
@@ -1522,15 +1565,16 @@ def update_health_conditions(worker_id: str, changes: list[dict]) -> dict:
         if not _icf_ind_cache:
             _build_icf_ind_cache()
 
-        # Build descriptor map: icf_code -> {"hc": hc_ind, "des": des_ind}
-        desc_map: dict[str, dict] = {}
+        # Build descriptor map: icf_code -> list of {"hc": hc_ind, "des": des_ind}
+        desc_map: dict[str, list[dict]] = {}
         hc_inds: list = list(is_in_hc_prop[person_ind] or [])
         for hc_ind in hc_inds:
             for des_ind in list(is_described_by[hc_ind] or []):
                 for icf_ind in list(involves_icf[des_ind] or []):
                     code = local_name(icf_ind).split("-")[0]
                     if code not in desc_map:
-                        desc_map[code] = {"hc": hc_ind, "des": des_ind}
+                        desc_map[code] = []
+                    desc_map[code].append({"hc": hc_ind, "des": des_ind})
 
         # Helper: get or create HealthCondition
         def _get_or_create_hc() -> object:
@@ -1571,32 +1615,33 @@ def update_health_conditions(worker_id: str, changes: list[dict]) -> dict:
 
             # REMOVE
             if action == "remove":
-                entry = desc_map.get(icf_code)
-                if entry is None:
+                entries = desc_map.get(icf_code)
+                if not entries:
                     errors.append("remove: '" + icf_code + "' not found in worker's HC.")
                     continue
-                hc_ind  = entry["hc"]
-                des_ind = entry["des"]
-                cur = list(is_described_by[hc_ind] or [])
-                if des_ind in cur:
-                    cur.remove(des_ind)
-                    is_described_by[hc_ind] = cur
-                try:
-                    owlready2.destroy_entity(des_ind)
-                except Exception:
-                    pass
-                # Destroy empty HC
-                if not list(is_described_by[hc_ind] or []):
-                    cur_hcs = list(is_in_hc_prop[person_ind] or [])
-                    if hc_ind in cur_hcs:
-                        cur_hcs.remove(hc_ind)
-                        is_in_hc_prop[person_ind] = cur_hcs
+                for entry in entries:
+                    hc_ind  = entry["hc"]
+                    des_ind = entry["des"]
+                    cur = list(is_described_by[hc_ind] or [])
+                    if des_ind in cur:
+                        cur.remove(des_ind)
+                        is_described_by[hc_ind] = cur
                     try:
-                        owlready2.destroy_entity(hc_ind)
+                        owlready2.destroy_entity(des_ind)
                     except Exception:
                         pass
-                    if hc_ind in hc_inds:
-                        hc_inds.remove(hc_ind)
+                    # Destroy empty HC
+                    if not list(is_described_by[hc_ind] or []):
+                        cur_hcs = list(is_in_hc_prop[person_ind] or [])
+                        if hc_ind in cur_hcs:
+                            cur_hcs.remove(hc_ind)
+                            is_in_hc_prop[person_ind] = cur_hcs
+                        try:
+                            owlready2.destroy_entity(hc_ind)
+                        except Exception:
+                            pass
+                        if hc_ind in hc_inds:
+                            hc_inds.remove(hc_ind)
                 desc_map.pop(icf_code, None)
                 removed += 1
 
@@ -1605,13 +1650,14 @@ def update_health_conditions(worker_id: str, changes: list[dict]) -> dict:
                 if qualifier is None:
                     errors.append("modify: qualifier required for '" + icf_code + "'.")
                     continue
-                entry = desc_map.get(icf_code)
-                if entry is None:
+                entries = desc_map.get(icf_code)
+                if not entries:
                     errors.append("modify: '" + icf_code + "' not found in worker's HC.")
                     continue
-                des_ind = entry["des"]
-                _safe_set_prop(q_prop,     des_ind, int(qualifier))
-                _safe_set_prop(other_prop, des_ind, None)
+                for entry in entries:
+                    des_ind = entry["des"]
+                    _safe_set_prop(q_prop,     des_ind, int(qualifier))
+                    _safe_set_prop(other_prop, des_ind, None)
                 modified += 1
 
             # ADD
@@ -1621,9 +1667,10 @@ def update_health_conditions(worker_id: str, changes: list[dict]) -> dict:
                     continue
                 if icf_code in desc_map:
                     # Already present -> treat as modify
-                    des_ind = desc_map[icf_code]["des"]
-                    _safe_set_prop(q_prop,     des_ind, int(qualifier))
-                    _safe_set_prop(other_prop, des_ind, None)
+                    for entry in desc_map[icf_code]:
+                        des_ind = entry["des"]
+                        _safe_set_prop(q_prop,     des_ind, int(qualifier))
+                        _safe_set_prop(other_prop, des_ind, None)
                     modified += 1
                     continue
                 icf_ind = _resolve_icf_individual(icf_code)
@@ -1638,7 +1685,7 @@ def update_health_conditions(worker_id: str, changes: list[dict]) -> dict:
                 cur = list(is_described_by[hc_ind] or [])
                 cur.append(des_ind)
                 is_described_by[hc_ind] = cur
-                desc_map[icf_code] = {"hc": hc_ind, "des": des_ind}
+                desc_map[icf_code] = [{"hc": hc_ind, "des": des_ind}]
                 added += 1
 
             else:
