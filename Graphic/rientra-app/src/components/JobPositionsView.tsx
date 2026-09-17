@@ -1,6 +1,11 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import './JobPositionsView.css';
 import {
+  QualifierTooltip,
+  SkillCategoryGuide,
+  OnetScoreGuide,
+} from './QualifierTooltip';
+import {
   fetchAllJobs,
   fetchJobImportance,
   fetchJobProfile,
@@ -256,8 +261,8 @@ export default function JobPositionsView({
 
   // Sorting for Table tab
   type SortCol = 'code' | 'name' | 'category' | 'score';
-  const [sortCol, setSortCol] = useState<SortCol>('score');
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [sortCol, setSortCol] = useState<SortCol | null>('score');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc' | null>('desc');
 
   // Import Modal
   const [importModalOpen, setImportModalOpen] = useState(false);
@@ -423,7 +428,7 @@ export default function JobPositionsView({
 
   // Filter skills based on search & active tier pill
   const filteredSkills = useMemo(() => {
-    return allSkills.filter(s => {
+    const filtered = allSkills.filter(s => {
       if (selectedTierFilter !== 'all' && s.importanceLabel !== selectedTierFilter) {
         return false;
       }
@@ -437,13 +442,19 @@ export default function JobPositionsView({
         );
       }
       return true;
-    }).sort((a, b) => {
-      const mult = sortDir === 'asc' ? 1 : -1;
-      if (sortCol === 'code') return mult * a.id.localeCompare(b.id);
-      if (sortCol === 'name') return mult * a.name.localeCompare(b.name);
-      if (sortCol === 'category') return mult * a.category.localeCompare(b.category);
-      return mult * (a.score - b.score);
     });
+
+    if (sortCol && sortDir) {
+      return [...filtered].sort((a, b) => {
+        const mult = sortDir === 'asc' ? 1 : -1;
+        if (sortCol === 'code') return mult * a.id.localeCompare(b.id);
+        if (sortCol === 'name') return mult * a.name.localeCompare(b.name);
+        if (sortCol === 'category') return mult * a.category.localeCompare(b.category);
+        if (sortCol === 'score') return mult * (a.score - b.score);
+        return 0;
+      });
+    }
+    return filtered;
   }, [allSkills, selectedTierFilter, skillSearchQuery, sortCol, sortDir]);
 
   // Group skills by Tier for the Card Matrix view
@@ -499,17 +510,39 @@ export default function JobPositionsView({
   }), [allSkills]);
 
   const handleSort = (col: SortCol) => {
-    if (sortCol === col) {
-      setSortDir(prev => (prev === 'asc' ? 'desc' : 'asc'));
-    } else {
+    if (sortCol !== col) {
       setSortCol(col);
-      setSortDir('desc');
+      setSortDir(col === 'score' ? 'desc' : 'asc');
+    } else {
+      if (col === 'score') {
+        if (sortDir === 'desc') {
+          setSortDir('asc');
+        } else if (sortDir === 'asc') {
+          setSortCol(null);
+          setSortDir(null);
+        } else {
+          setSortDir('desc');
+        }
+      } else {
+        if (sortDir === 'asc') {
+          setSortDir('desc');
+        } else if (sortDir === 'desc') {
+          setSortCol(null);
+          setSortDir(null);
+        } else {
+          setSortDir('asc');
+        }
+      }
     }
   };
 
   const sortIcon = (col: SortCol) => {
-    if (sortCol !== col) return <img src="./up-down.png" alt="Sort" className="jp-sort-icon-img" />;
-    return sortDir === 'asc' ? '▲' : '▼';
+    if (sortCol !== col || !sortDir) return <img src="./up-down.png" alt="Sort" className="jp-sort-icon-img" />;
+    const isScore = col === 'score';
+    const label = isScore
+      ? (sortDir === 'asc' ? '0-100' : '100-0')
+      : (sortDir === 'asc' ? 'a-z' : 'z-a');
+    return <span className="wp-sort-badge">{label}</span>;
   };
 
   return (
@@ -551,7 +584,7 @@ export default function JobPositionsView({
           ) : null}
         </div>
 
-        <div className="wp-sidebar-col-label">JOB POSITION</div>
+        <div className="wp-sidebar-col-label">Job Title</div>
 
         <ul className="wp-worker-list" id="job-list">
           {loadingJobs && (
@@ -606,11 +639,9 @@ export default function JobPositionsView({
               {/* Job Header */}
               <div className="wp-worker-header">
                 <div className="wp-worker-id">
-                  <span className="wp-worker-id-label">Job ID:</span>
-                  <span className="wp-worker-id-value">{selectedJob.id}</span>
-                </div>
-                <div className="wp-worker-meta" style={{ flex: 1 }}>
-                  <span>Title: <strong>{formatLabel(selectedJob.id)}</strong></span>
+                  <h1 className="wp-worker-id-value" style={{ margin: 0, lineHeight: 1.2 }}>
+                    {formatLabel(selectedJob.id)}
+                  </h1>
                 </div>
               </div>
 
@@ -877,10 +908,18 @@ export default function JobPositionsView({
                             NAME {sortIcon('name')}
                           </th>
                           <th className={`wp-th-sortable${sortCol === 'category' ? ' wp-th-sorted' : ''}`} onClick={() => handleSort('category')}>
-                            CATEGORY {sortIcon('category')}
+                            CATEGORY{' '}
+                            <QualifierTooltip content={<SkillCategoryGuide />}>
+                              <img src="./question.png" alt="Help" className="wp-help-icon-img" onClick={(e) => e.stopPropagation()} />
+                            </QualifierTooltip>{' '}
+                            {sortIcon('category')}
                           </th>
                           <th className={`wp-th-sortable${sortCol === 'score' ? ' wp-th-sorted' : ''}`} onClick={() => handleSort('score')}>
-                            O*NET SCORE {sortIcon('score')}
+                            O*NET SCORE{' '}
+                            <QualifierTooltip content={<OnetScoreGuide />} align="right">
+                              <img src="./question.png" alt="Help" className="wp-help-icon-img" onClick={(e) => e.stopPropagation()} />
+                            </QualifierTooltip>{' '}
+                            {sortIcon('score')}
                           </th>
                         </tr>
                       </thead>

@@ -1058,15 +1058,14 @@
   justify-content: center;
   margin-left: 5px;
   padding: 0 4px;
-  height: 13px;
-  max-height: 13px;
+  height: 14px;
   box-sizing: border-box;
   background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
   border-radius: 3px;
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   font-weight: 700;
-  letter-spacing: 0;
+  letter-spacing: 0.02em;
   vertical-align: middle;
   line-height: 1;
 }

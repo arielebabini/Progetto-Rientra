@@ -44,8 +44,41 @@
   background: rgba(255, 255, 255, 0.05);
 }
 
-.ja-kpi:last-child {
+.ja-kpi--filter {
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+
+.ja-kpi--filter:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ja-kpi--filter.active {
+  background: rgba(255, 255, 255, 0.10);
+}
+
+.ja-kpi--filter.active.ja-kpi--suitable {
+  background: rgba(91, 191, 130, 0.16);
+}
+
+.ja-kpi--filter.active.ja-kpi--precaution {
+  background: rgba(196, 168, 58, 0.16);
+}
+
+.ja-kpi--filter.active.ja-kpi--unsuitable {
+  background: rgba(192, 64, 64, 0.16);
+}
+
+.ja-kpi:first-child,
+.ja-kpi--first {
+  border-top-left-radius: 13px;
+}
+
+.ja-kpi:last-child,
+.ja-kpi--last {
   border-right: none;
+  border-top-right-radius: 13px;
 }
 
 .ja-kpi-val {
@@ -410,6 +443,15 @@
   line-height: 1.35;
 }
 
+.ja-jobs-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.78rem;
+  font-style: italic;
+  list-style: none;
+}
+
 /* dot animation */
 .ja-dot {
   transition: r 0.15s, opacity 0.15s;
@@ -641,10 +683,26 @@
   display: inline-block;
 }
 
-.ja-picker-chevron {
-  font-size: 0.56rem;
-  color: rgba(255, 255, 255, 0.30);
-  margin-left: 2px;
+.ja-picker-chevron-img {
+  width: 9px;
+  height: 9px;
+  object-fit: contain;
+  margin-left: 3px;
+  transform: rotate(90deg); /* points down when closed */
+  transition: transform 0.2s ease, opacity 0.15s ease;
+  opacity: 0.55;
+  display: inline-block;
+  vertical-align: middle;
+  pointer-events: none;
+}
+
+.ja-picker-chevron-img.open {
+  transform: rotate(-90deg); /* points up when open */
+  opacity: 0.95;
+}
+
+.ja-picker-btn:hover .ja-picker-chevron-img {
+  opacity: 0.95;
 }
 
 .ja-picker-menu {
@@ -747,14 +805,14 @@
   all: unset;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   cursor: pointer;
-  font-size: 0.74rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.40);
+  color: rgba(255, 255, 255, 0.65);
   padding: 4px 10px;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   transition: background 0.14s, color 0.14s, border-color 0.14s;
   white-space: nowrap;
   flex-shrink: 0;
@@ -771,8 +829,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   cursor: pointer;
   color: rgba(255, 255, 255, 0.45);
   background: transparent;
@@ -790,11 +848,11 @@
 }
 
 .ja-btn-icon-img {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   object-fit: contain;
   filter: brightness(0) invert(1);
-  opacity: 0.50;
+  opacity: 0.60;
   transition: opacity 0.14s ease, filter 0.14s ease;
   display: inline-block;
   vertical-align: middle;

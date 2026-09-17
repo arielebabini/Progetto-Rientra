@@ -1,6 +1,8 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
+import { createPortal } from 'react-dom';
 import './JobAnalysisView.css';
 import './HealthConditionWizard.css';
+import './UploadOntologyModal.css';
 import {
   fetchMatchResults,
   fetchSkillDetail,
@@ -62,13 +64,16 @@ function makeTicks(max: number, step: number): number[] {
    the viewBox grows with the space — dots / labels stay the same
    visual size because PAD values are in fixed SVG user-units.
 ═══════════════════════════════════════════════════════════════ */
+type SuitabilityFilter = 'SUITABLE' | 'SUITABLE WITH PRECAUTIONS' | 'NOT SUITABLE';
+
 interface ScatterPlotProps {
   matchResults: MatchResult[];
   jobA: string | null;
   jobB: string | null;
   onSelect: (id: string) => void;
+  activeFilters?: Set<SuitabilityFilter>;
 }
-function ScatterPlot({ matchResults, jobA, jobB, onSelect }: ScatterPlotProps) {
+function ScatterPlot({ matchResults, jobA, jobB, onSelect, activeFilters }: ScatterPlotProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 600, h: 300 });
   const [tooltip, setTooltip] = useState<{ dataX: number; dataY: number; result: MatchResult } | null>(null);
@@ -203,13 +208,16 @@ function ScatterPlot({ matchResults, jobA, jobB, onSelect }: ScatterPlotProps) {
           {matchResults.map(r => {
             const cx = toX(r.aisa_pct), cy = toY(r.gcs_pct);
             const active = r.job_id === jobA || r.job_id === jobB;
+            const matchesFilter = !activeFilters || activeFilters.size === 0 || activeFilters.has(r.suitability as SuitabilityFilter);
+            const pointOpacity = matchesFilter ? (active ? 1 : 0.85) : 0.16;
+            const pointRadius = matchesFilter ? (active ? 7 : 5.5) : 3.5;
             return (
-              <g key={r.job_id} style={{ cursor: 'pointer' }}
-                onClick={() => onSelect(r.job_id)}
+              <g key={r.job_id} style={{ cursor: matchesFilter ? 'pointer' : 'default', transition: 'opacity 0.2s' }}
+                onClick={() => matchesFilter && onSelect(r.job_id)}
                 onMouseEnter={() => setTooltip({ dataX: r.aisa_pct, dataY: r.gcs_pct, result: r })}
                 onMouseLeave={() => setTooltip(null)}>
-                {active && <circle cx={cx} cy={cy} r="11" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="1.4" />}
-                <circle cx={cx} cy={cy} r={active ? 7 : 5.5} fill={r.suitability_color} opacity={active ? 1 : 0.82} />
+                {active && matchesFilter && <circle cx={cx} cy={cy} r="11" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="1.4" />}
+                <circle cx={cx} cy={cy} r={pointRadius} fill={r.suitability_color} opacity={pointOpacity} />
               </g>
             );
           })}
@@ -404,11 +412,22 @@ type MainTab = 'map' | 'detail';
 /* ═══════════════════════════════════════════════════════════════
    Main component
 ═══════════════════════════════════════════════════════════════ */
+export interface JobAnalysisViewHandle {
+  requestClose: (onProceed?: () => void) => boolean;
+}
+
 interface JobAnalysisViewProps {
   workerId: string;
   workerDisplayName: string;
+  isEditJobsOpen?: boolean;
+  onEditJobsOpenChange?: (open: boolean) => void;
 }
-export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnalysisViewProps) {
+const JobAnalysisView = forwardRef<JobAnalysisViewHandle, JobAnalysisViewProps>(function JobAnalysisView({
+  workerId,
+  workerDisplayName,
+  isEditJobsOpen: externalEditJobsOpen,
+  onEditJobsOpenChange,
+}: JobAnalysisViewProps, ref) {
   const [matchResults, setMatchResults] = useState<MatchResult[]>([]);
   const [loadingMatch, setLoadingMatch] = useState(true);
   const [matchError, setMatchError] = useState<string | null>(null);
@@ -430,7 +449,21 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
   const [expandedSkillB, setExpandedSkillB] = useState<string | null>(null);
 
   /* ── Edit Jobs modal ────────────────────────────────────────────────────── */
-  const [editJobsOpen, setEditJobsOpen] = useState(false);
+  const [internalEditJobsOpen, setInternalEditJobsOpen] = useState(false);
+  const isControlled = externalEditJobsOpen !== undefined;
+  const editJobsOpen = isControlled ? externalEditJobsOpen : internalEditJobsOpen;
+
+  const setEditJobsOpen = useCallback((action: boolean | ((prev: boolean) => boolean)) => {
+    const nextVal = typeof action === 'function' ? action(editJobsOpen) : action;
+    if (!isControlled) {
+      setInternalEditJobsOpen(nextVal);
+    }
+    onEditJobsOpenChange?.(nextVal);
+  }, [editJobsOpen, isControlled, onEditJobsOpenChange]);
+
+  const [showDiscardPopup, setShowDiscardPopup] = useState(false);
+  const [pendingProceedCallback, setPendingProceedCallback] = useState<(() => void) | null>(null);
+
   const [allOntologyJobs, setAllOntologyJobs] = useState<JobEntry[]>([]);
   const [loadingAllJobs, setLoadingAllJobs] = useState(false);
   const [initialJobIds, setInitialJobIds] = useState<Set<string>>(new Set());
@@ -457,6 +490,40 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
   }, [draftJobIds, initialJobIds]);
 
   const hasChanges = addedCount > 0 || removedCount > 0;
+
+  const handleCloseClick = useCallback(() => {
+    if (!savingJobs && hasChanges) {
+      setPendingProceedCallback(null);
+      setShowDiscardPopup(true);
+    } else {
+      setDraftJobIds(new Set(initialJobIds));
+      setEditJobsOpen(false);
+    }
+  }, [savingJobs, hasChanges, initialJobIds, setEditJobsOpen]);
+
+  useImperativeHandle(ref, () => ({
+    requestClose: (onProceed?: () => void) => {
+      if (editJobsOpen && !savingJobs && hasChanges) {
+        setPendingProceedCallback(() => onProceed || null);
+        setShowDiscardPopup(true);
+        return false;
+      } else {
+        if (editJobsOpen) {
+          setDraftJobIds(new Set(initialJobIds));
+          setEditJobsOpen(false);
+        }
+        if (onProceed) onProceed();
+        return true;
+      }
+    }
+  }), [editJobsOpen, savingJobs, hasChanges, initialJobIds, setEditJobsOpen]);
+
+  const changeSummaryText = useMemo(() => {
+    const parts: string[] = [];
+    if (removedCount > 0) parts.push(`${removedCount} remove`);
+    if (addedCount > 0) parts.push(`${addedCount} add`);
+    return parts.join(' ');
+  }, [removedCount, addedCount]);
 
 
   /* ── Per-worker session cache ──────────────────────────────────────────
@@ -586,6 +653,30 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
     avgAISA: matchResults.length ? matchResults.reduce((s, r) => s + r.aisa_pct, 0) / matchResults.length : 0,
   }), [matchResults]);
 
+  /* ── Suitability Filter State ── */
+  const [suitabilityFilters, setSuitabilityFilters] = useState<Set<SuitabilityFilter>>(new Set());
+
+  const toggleSuitabilityFilter = useCallback((tier: SuitabilityFilter) => {
+    setSuitabilityFilters(prev => {
+      const next = new Set(prev);
+      if (next.has(tier)) next.delete(tier);
+      else next.add(tier);
+      return next;
+    });
+  }, []);
+
+  const filteredMatchResults = useMemo(() => {
+    if (suitabilityFilters.size === 0) return matchResults;
+    return matchResults.filter(r => suitabilityFilters.has(r.suitability as SuitabilityFilter));
+  }, [matchResults, suitabilityFilters]);
+
+  // If active filter causes current jobA to not be in the visible set, select the first visible job
+  useEffect(() => {
+    if (filteredMatchResults.length > 0 && (!jobA || !filteredMatchResults.some(r => r.job_id === jobA))) {
+      setJobA(filteredMatchResults[0].job_id);
+    }
+  }, [filteredMatchResults, jobA]);
+
   /* ── Edit Jobs modal handlers ─────────────────────────────────────────── */
   const openEditJobs = useCallback(async () => {
     setEditJobsOpen(true);
@@ -610,6 +701,10 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
   }, [matchResults, allOntologyJobs.length]);
 
   const saveJobAssignment = useCallback(async () => {
+    if (!hasChanges) {
+      setEditJobsOpen(false);
+      return;
+    }
     setSavingJobs(true);
     setSaveError(null);
     try {
@@ -631,7 +726,7 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
       setSavingJobs(false);
       setLoadingMatch(false);
     }
-  }, [workerId, draftJobIds]);
+  }, [workerId, draftJobIds, hasChanges]);
 
 
   /* ── Job picker dropdown ── */
@@ -647,7 +742,11 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
         <button className="ja-picker-btn" onClick={() => setOpen(!open)}>
           {r && <span className="ja-picker-dot" style={{ background: r.suitability_color }} />}
           {r ? r.job_id.replace(/_/g, ' ') : 'Select…'}
-          <span className="ja-picker-chevron">{open ? '▲' : '▼'}</span>
+          <img
+            src="./buttonUp.png"
+            alt=""
+            className={`ja-picker-chevron-img ${open ? 'open' : ''}`}
+          />
         </button>
         {open && (
           <div className="ja-picker-menu">
@@ -885,7 +984,7 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                 {workerDisplayName} — select jobs to evaluate from the ontology
               </p>
             </div>
-            <button className="hc-wizard-close-btn" onClick={() => setEditJobsOpen(false)} disabled={savingJobs} aria-label="Close dialog"><CloseIcon /></button>
+            <button className="hc-wizard-close-btn" onClick={handleCloseClick} disabled={savingJobs} aria-label="Close dialog"><CloseIcon /></button>
           </div>
 
           {/* Content area */}
@@ -1014,20 +1113,14 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
 
           {/* Footer (direct child of hc-wizard-modal, same structure as HealthConditionWizard) */}
           <div className="hc-wizard-footer">
-            <div className="hc-footer-left" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span>{draftJobIds.size} items selected</span>
-              {addedCount > 0 && (
-                <span className="hc-status-badge hc-badge-add" style={{ padding: '2px 8px', fontSize: '0.75rem' }}>
-                  +{addedCount} added
-                </span>
-              )}
-              {removedCount > 0 && (
-                <span className="hc-status-badge hc-badge-remove" style={{ padding: '2px 8px', fontSize: '0.75rem' }}>
-                  -{removedCount} removed
-                </span>
-              )}
-            </div>
+            <div className="hc-footer-left" />
             <div className="hc-footer-right">
+              <div className="hc-footer-summary">
+                <span className="hc-footer-summary-title">{draftJobIds.size} items selected</span>
+                {changeSummaryText ? (
+                  <span className="hc-footer-summary-sub">{changeSummaryText}</span>
+                ) : null}
+              </div>
               <button
                 className="hc-btn-primary"
                 onClick={saveJobAssignment}
@@ -1054,7 +1147,12 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
         <>
           {/* KPI strip */}
           <div className="ja-kpi-row">
-            <div className="ja-kpi ja-kpi--first">
+            <div
+              className={`ja-kpi ja-kpi--first ${suitabilityFilters.size > 0 ? 'ja-kpi--filter' : ''}`}
+              onClick={() => suitabilityFilters.size > 0 && setSuitabilityFilters(new Set())}
+              style={{ cursor: suitabilityFilters.size > 0 ? 'pointer' : 'help' }}
+              title={suitabilityFilters.size > 0 ? "Click to clear active filters" : undefined}
+            >
               <span className="ja-kpi-val">{stats.total}</span>
               <span className="ja-kpi-lbl">Jobs evaluated</span>
               <div className="ja-legend-tooltip">
@@ -1063,11 +1161,19 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                 </div>
                 <div className="ja-legend-tooltip-desc">
                   Total number of job positions from the ontology evaluated for this worker based on current health conditions.
+                  {suitabilityFilters.size > 0 && ' (Click to reset filters)'}
                 </div>
               </div>
             </div>
 
-            <div className="ja-kpi">
+            <div
+              className={`ja-kpi ja-kpi--filter ja-kpi--suitable ${suitabilityFilters.has('SUITABLE') ? 'active' : ''}`}
+              onClick={() => toggleSuitabilityFilter('SUITABLE')}
+              role="button"
+              tabIndex={0}
+              onKeyDown={e => e.key === 'Enter' && toggleSuitabilityFilter('SUITABLE')}
+              title={suitabilityFilters.has('SUITABLE') ? "Click to deselect Suitable filter" : "Click to filter Suitable jobs"}
+            >
               <span className="ja-kpi-val" style={{ color: '#5bbf82' }}>{stats.suitable}</span>
               <span className="ja-kpi-lbl">Suitable</span>
               <div className="ja-legend-tooltip">
@@ -1083,7 +1189,14 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
               </div>
             </div>
 
-            <div className="ja-kpi">
+            <div
+              className={`ja-kpi ja-kpi--filter ja-kpi--precaution ${suitabilityFilters.has('SUITABLE WITH PRECAUTIONS') ? 'active' : ''}`}
+              onClick={() => toggleSuitabilityFilter('SUITABLE WITH PRECAUTIONS')}
+              role="button"
+              tabIndex={0}
+              onKeyDown={e => e.key === 'Enter' && toggleSuitabilityFilter('SUITABLE WITH PRECAUTIONS')}
+              title={suitabilityFilters.has('SUITABLE WITH PRECAUTIONS') ? "Click to deselect With precautions filter" : "Click to filter With precautions jobs"}
+            >
               <span className="ja-kpi-val" style={{ color: '#c4a83a' }}>{stats.precaution}</span>
               <span className="ja-kpi-lbl">With precautions</span>
               <div className="ja-legend-tooltip">
@@ -1099,7 +1212,14 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
               </div>
             </div>
 
-            <div className="ja-kpi">
+            <div
+              className={`ja-kpi ja-kpi--filter ja-kpi--unsuitable ${suitabilityFilters.has('NOT SUITABLE') ? 'active' : ''}`}
+              onClick={() => toggleSuitabilityFilter('NOT SUITABLE')}
+              role="button"
+              tabIndex={0}
+              onKeyDown={e => e.key === 'Enter' && toggleSuitabilityFilter('NOT SUITABLE')}
+              title={suitabilityFilters.has('NOT SUITABLE') ? "Click to deselect Not suitable filter" : "Click to filter Not suitable jobs"}
+            >
               <span className="ja-kpi-val" style={{ color: '#c04040' }}>{stats.unsuitable}</span>
               <span className="ja-kpi-lbl">Not suitable</span>
               <div className="ja-legend-tooltip">
@@ -1158,11 +1278,14 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                     jobA={jobA}
                     jobB={jobB}
                     onSelect={id => setJobA(id)}
+                    activeFilters={suitabilityFilters}
                   />
                 </div>
                 <div className="ja-jobs-sidebar">
                   <div className="ja-jobs-sidebar-hdr">
-                    <span className="ja-jobs-sidebar-title">Jobs</span>
+                    <span className="ja-jobs-sidebar-title">
+                      Jobs {suitabilityFilters.size > 0 ? `(${filteredMatchResults.length})` : ''}
+                    </span>
                     <button
                       className="ja-btn-edit-jobs-compact"
                       id="btn-edit-jobs"
@@ -1177,7 +1300,7 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                     </button>
                   </div>
                   <ul className="ja-jobs-list" role="listbox">
-                    {[...matchResults].sort((a, b) => {
+                    {[...filteredMatchResults].sort((a, b) => {
                       const rank: Record<string, number> = { 'NOT SUITABLE': 0, 'SUITABLE WITH PRECAUTIONS': 1, 'SUITABLE': 2 };
                       const rankA = rank[a.suitability] ?? 3;
                       const rankB = rank[b.suitability] ?? 3;
@@ -1194,6 +1317,9 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
                         </li>
                       );
                     })}
+                    {filteredMatchResults.length === 0 && (
+                      <li className="ja-jobs-empty">No jobs match the selected filter</li>
+                    )}
                   </ul>
                 </div>
               </div>
@@ -1221,6 +1347,51 @@ export default function JobAnalysisView({ workerId, workerDisplayName }: JobAnal
           )}
         </>
       )}
+
+      {showDiscardPopup && createPortal(
+        <div className="uom-overlay" style={{ zIndex: 100000 }}>
+          <div className="uom-container" style={{ maxWidth: 460 }}>
+            <div className="uom-content">
+              <div className="uom-icon-wrapper" style={{ borderColor: 'rgba(239, 68, 68, 0.3)' }}>
+                <svg className="uom-icon uom-icon-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <h2 className="uom-title">Discard unsaved changes?</h2>
+              <p className="uom-description" style={{ marginBottom: 24, fontSize: '0.85rem' }}>
+                Your changes haven't been saved. Any modification you have made will be lost if you leave this screen.
+              </p>
+              <div className="uom-actions">
+                <button
+                  className="uom-btn-primary"
+                  onClick={() => {
+                    setShowDiscardPopup(false);
+                    setPendingProceedCallback(null);
+                  }}
+                >
+                  Continue Editing
+                </button>
+                <button
+                  className="uom-btn-secondary"
+                  onClick={() => {
+                    const cb = pendingProceedCallback;
+                    setShowDiscardPopup(false);
+                    setPendingProceedCallback(null);
+                    setDraftJobIds(new Set(initialJobIds));
+                    setEditJobsOpen(false);
+                    if (cb) cb();
+                  }}
+                >
+                  Discard Changes
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
-}
+});
+
+export default JobAnalysisView;

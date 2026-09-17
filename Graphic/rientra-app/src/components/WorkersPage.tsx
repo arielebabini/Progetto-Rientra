@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import './WorkersPage.css';
-import JobAnalysisView from './JobAnalysisView';
 import JobPositionsView from './JobPositionsView';
 import {
   fetchStatus,
@@ -17,6 +16,7 @@ import {
   type ImportWorkersResult,
 } from '../api/semanticService';
 import HealthConditionWizard, { type HealthConditionWizardHandle } from './HealthConditionWizard';
+import JobAnalysisView, { type JobAnalysisViewHandle } from './JobAnalysisView';
 import { exportWorkerPdf } from '../utils/pdfGenerator';
 import { QualifierTooltip, IcfCodeGuide, QualifierHeaderGuide, QualifierBadgeGuide } from './QualifierTooltip';
 
@@ -256,13 +256,17 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
 
   const [switchingWorkerId, setSwitchingWorkerId] = useState<string | null>(null);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [isEditJobsOpen, setIsEditJobsOpen] = useState(false);
   const [healthWizardStep, setHealthWizardStep] = useState<'select' | 'review' | 'saving' | 'done'>('select');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const wizardRef = useRef<HealthConditionWizardHandle>(null);
+  const jobAnalysisRef = useRef<JobAnalysisViewHandle>(null);
 
   const handleNavigateWithWizardCheck = (navigateAction: () => void) => {
     if (isWizardOpen && wizardRef.current) {
       wizardRef.current.requestClose(navigateAction);
+    } else if (activeNav === 'jobs-analysis' && isEditJobsOpen && jobAnalysisRef.current) {
+      jobAnalysisRef.current.requestClose(navigateAction);
     } else {
       navigateAction();
     }
@@ -401,11 +405,18 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
     if (ruleIndex === -1) return <img src="./up-down.png" alt="Sort" className="wp-sort-icon-img" />;
 
     const rule = sortRules[ruleIndex];
-    const label = col === 'icf_code'
-      ? (rule.dir === 'b-first' ? 'b' : 'd')
-      : (rule.dir === 'asc' ? '↑' : '↓');
+    let label = '';
+    if (col === 'icf_code') {
+      label = rule.dir === 'b-first' ? 'b' : 'd';
+    } else if (col === 'name') {
+      label = rule.dir === 'asc' ? 'a-z' : 'z-a';
+    } else if (col === 'eff_qualifier') {
+      label = rule.dir === 'asc' ? '0-4' : '4-0';
+    } else {
+      label = rule.dir === 'asc' ? 'a-z' : 'z-a';
+    }
 
-    return <span className="wp-sort-badge">{`${label}${ruleIndex + 1}`}</span>;
+    return <span className="wp-sort-badge">{label}</span>;
   };
 
   // All available core set labels — combined from API catalogue and current conditions
@@ -806,6 +817,10 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                       setIsWizardOpen(false);
                       setHealthWizardStep('select');
                     });
+                  } : (activeNav === 'jobs-analysis' && isEditJobsOpen) ? () => {
+                    handleNavigateWithWizardCheck(() => {
+                      setIsEditJobsOpen(false);
+                    });
                   } : undefined
                 });
               }
@@ -815,6 +830,9 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
               }
               if (activeNav === 'workers' && isWizardOpen && healthWizardStep === 'review') {
                 breadcrumbItems.push({ label: 'Assign Points & Review Changes' });
+              }
+              if (activeNav === 'jobs-analysis' && isEditJobsOpen) {
+                breadcrumbItems.push({ label: 'Edit Job Assignments' });
               }
 
               return breadcrumbItems.map((item, index) => {
@@ -922,11 +940,13 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                 opacity: isReady ? 1 : 0.6,
               }}
             >
-              {isWizardOpen && selectedWorker ? (
+              {(isWizardOpen || isEditJobsOpen) && selectedWorker ? (
                 <div className="wp-wizard-sidebar">
                   <div className="wp-wizard-sidebar-header">
                     <div className="wp-wizard-sidebar-hero">
-                      <span className="wp-wizard-sidebar-tag">Modifying Health Conditions of</span>
+                      <span className="wp-wizard-sidebar-tag">
+                        {isEditJobsOpen ? 'Editing Job Assignments of' : 'Modifying Health Conditions of'}
+                      </span>
                       <h3 className="wp-wizard-sidebar-worker-name">
                         {displayName(selectedWorker)}
                       </h3>
@@ -944,7 +964,37 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                   </div>
 
                   <div className="wp-wizard-sidebar-tips-list">
-                    {healthWizardStep === 'select' ? (
+                    {isEditJobsOpen ? (
+                      <>
+                        <div className="wp-wizard-tip-item">
+                          <div className="wp-wizard-tip-title">Selecting Job Positions</div>
+                          <div className="wp-wizard-tip-desc">
+                            Check the boxes corresponding to the jobs you want to evaluate for this worker against their health conditions.
+                          </div>
+                        </div>
+
+                        <div className="wp-wizard-tip-item">
+                          <div className="wp-wizard-tip-title">Removing Job Positions</div>
+                          <div className="wp-wizard-tip-desc">
+                            Uncheck previously evaluated jobs to exclude them from the worker&apos;s evaluation.
+                          </div>
+                        </div>
+
+                        <div className="wp-wizard-tip-item">
+                          <div className="wp-wizard-tip-title">Batch Selection &amp; Search</div>
+                          <div className="wp-wizard-tip-desc">
+                            Use search to locate specific jobs quickly, or use Select all / Clear all to manage assignments in bulk.
+                          </div>
+                        </div>
+
+                        <div className="wp-wizard-tip-item">
+                          <div className="wp-wizard-tip-title">Saving &amp; Reasoning</div>
+                          <div className="wp-wizard-tip-desc">
+                            Click Save Assignment to update the ontology and re-run Pellet reasoning.
+                          </div>
+                        </div>
+                      </>
+                    ) : healthWizardStep === 'select' ? (
                       <>
                         <div className="wp-wizard-tip-item">
                           <div className="wp-wizard-tip-title">Removing Existing Codes</div>
@@ -1127,11 +1177,14 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                 {activeNav === 'jobs-analysis' ? (
                   <div className="wp-section wp-section--wizard">
                     <JobAnalysisView
+                      ref={jobAnalysisRef}
                       workerId={selectedWorker.id}
                       workerDisplayName={
                         [selectedWorker.first_name, selectedWorker.surname].filter(Boolean).join(' ')
                         || selectedWorker.id
                       }
+                      isEditJobsOpen={isEditJobsOpen}
+                      onEditJobsOpenChange={setIsEditJobsOpen}
                     />
                   </div>
                 ) : (

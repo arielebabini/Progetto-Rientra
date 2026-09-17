@@ -222,3 +222,48 @@ export function QualifierBadgeGuide({ q }: { q: number | null | undefined }) {
     </div>
   );
 }
+
+export function SkillCategoryGuide() {
+  return (
+    <div style={{ width: '100%' }}>
+      <div className="wp-service-tooltip-header">
+        <span className="wp-service-tooltip-title">Skill & Ability Categories</span>
+        <span className="wp-service-tooltip-status wp-service-tooltip-status--q1">
+          Domains
+        </span>
+      </div>
+      <div className="wp-service-tooltip-msg">
+        Ontology domain categorization of job capabilities:
+      </div>
+      <div className="wp-service-tooltip-stats">
+        <div><span>Physical & Motor:</span> <strong style={{ color: '#4ade80' }}>Movement & Body</strong></div>
+        <div><span>Sensory & Perceptual:</span> <strong style={{ color: '#38bdf8' }}>Vision & Perception</strong></div>
+        <div><span>Cognitive & Mental:</span> <strong style={{ color: '#fbbf24' }}>Reasoning & Memory</strong></div>
+        <div><span>Psychomotor & Control:</span> <strong style={{ color: '#c084fc' }}>Dexterity & Control</strong></div>
+        <div><span>General Skill:</span> <strong style={{ color: 'rgba(255, 255, 255, 0.7)' }}>Core Skills</strong></div>
+      </div>
+    </div>
+  );
+}
+
+export function OnetScoreGuide() {
+  return (
+    <div style={{ width: '100%' }}>
+      <div className="wp-service-tooltip-header">
+        <span className="wp-service-tooltip-title">O*NET Importance Score</span>
+        <span className="wp-service-tooltip-status wp-service-tooltip-status--q1">
+          0 – 100 Scale
+        </span>
+      </div>
+      <div className="wp-service-tooltip-msg">
+        Standardized score indicating capability importance:
+      </div>
+      <div className="wp-service-tooltip-stats">
+        <div><span>75 – 100:</span> <strong style={{ color: '#f87171' }}>Very Important</strong></div>
+        <div><span>50 – 74:</span> <strong style={{ color: '#fb923c' }}>Important</strong></div>
+        <div><span>25 – 49:</span> <strong style={{ color: '#60a5fa' }}>Somewhat Important</strong></div>
+        <div><span>0 – 24:</span> <strong style={{ color: 'rgba(255, 255, 255, 0.7)' }}>Less Important</strong></div>
+      </div>
+    </div>
+  );
+}
