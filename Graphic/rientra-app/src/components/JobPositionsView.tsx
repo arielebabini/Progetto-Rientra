@@ -1,5 +1,7 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import './JobPositionsView.css';
+import './UploadOntologyModal.css';
 import {
   QualifierTooltip,
   SkillCategoryGuide,
@@ -21,6 +23,12 @@ import {
    ───────────────────────────────────────────── */
 const SearchIcon = () => (
   <img src="./Search.png" alt="Search" className="wp-search-icon-img" />
+);
+
+const FilterIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+  </svg>
 );
 
 const ListIcon = () => (
@@ -50,11 +58,6 @@ const ArrowRightIcon = () => (
   </svg>
 );
 
-const ToolIcon = () => (
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4DD9C0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-  </svg>
-);
 
 const RefreshIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -151,9 +154,19 @@ function LoadingScreen({ status, error, onRetry }: LoadingScreenProps) {
 function formatLabel(id: string): string {
   return id
     .replace(/^Job_/, '')
+    .replace(/^([a-z]\d+[-_]?)/i, '')
     .replace(/([A-Z])/g, ' $1')
     .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
+}
+
+function normalizeSkillKey(id: string): string {
+  return id
+    .replace(/^Job_/, '')
+    .replace(/^([a-z]\d+[-_]?)/i, '')
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .toLowerCase();
 }
 
 type SkillDomain = 'Physical & Motor' | 'Sensory & Perceptual' | 'Cognitive & Mental' | 'Psychomotor & Control' | 'General Skill';
@@ -198,7 +211,7 @@ interface FlattenedSkill {
   category: SkillDomain;
   score: number;
   anchor: number; // 0, 1, 2, 4
-  importanceLabel: 'Very Important' | 'Important' | 'Somewhat Important' | 'Less Important';
+  importanceLabel: 'High Important' | 'Medium Important' | 'Low Important' | 'Not Important';
 }
 
 /* ─────────────────────────────────────────────
@@ -257,12 +270,14 @@ export default function JobPositionsView({
   const [isSkillSearchFocused, setIsSkillSearchFocused] = useState(false);
   const [expandedSkillCode, setExpandedSkillCode] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'matrix' | 'workers' | 'table'>('matrix');
-  const [selectedTierFilter, setSelectedTierFilter] = useState<string | 'all'>('all');
+  const [selectedTiers, setSelectedTiers] = useState<string[]>([]);
+  const [tierFilterOpen, setTierFilterOpen] = useState(false);
+  const tierDropdownRef = useRef<HTMLDivElement>(null);
 
   // Sorting for Table tab
-  type SortCol = 'code' | 'name' | 'category' | 'score';
-  const [sortCol, setSortCol] = useState<SortCol | null>('score');
-  const [sortDir, setSortDir] = useState<'asc' | 'desc' | null>('desc');
+  type SortCol = 'name' | 'category' | 'importance' | 'score';
+  const [sortCol, setSortCol] = useState<SortCol | null>(null);
+  const [sortDir, setSortDir] = useState<'asc' | 'desc' | null>(null);
 
   // Import Modal
   const [importModalOpen, setImportModalOpen] = useState(false);
@@ -318,6 +333,29 @@ export default function JobPositionsView({
     };
   }, [selectedJobId]);
 
+  /* ── Dropdown outside click & ESC ── */
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (tierFilterOpen && tierDropdownRef.current && !tierDropdownRef.current.contains(event.target as Node)) {
+        setTierFilterOpen(false);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (tierFilterOpen && event.key === 'Escape') {
+        setTierFilterOpen(false);
+      }
+    }
+
+    if (tierFilterOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [tierFilterOpen]);
+
   /* ── Global ESC Key to Deselect Job ── */
   useEffect(() => {
     function handleGlobalKeyDown(event: KeyboardEvent) {
@@ -360,59 +398,74 @@ export default function JobPositionsView({
     );
   }, [workers, selectedJobId, archivedWorkerIds]);
 
+  /* ── Auto-fallback if workers tab is selected on a job with 0 workers ── */
+  useEffect(() => {
+    if (activeTab === 'workers' && evaluatedWorkers.length === 0) {
+      setActiveTab('matrix');
+    }
+  }, [activeTab, evaluatedWorkers]);
+
   const filteredEvaluatedWorkers = useMemo(() => {
     if (!workerSearchQuery.trim()) return evaluatedWorkers;
     const q = workerSearchQuery.toLowerCase();
-    return evaluatedWorkers.filter(w => {
-      const fullName = [w.first_name, w.surname].filter(Boolean).join(' ').toLowerCase();
-      return fullName.includes(q) || w.id.toLowerCase().includes(q);
-    });
+    return evaluatedWorkers.filter(w =>
+      w.id.toLowerCase().includes(q) ||
+      (w.first_name && w.first_name.toLowerCase().includes(q)) ||
+      (w.surname && w.surname.toLowerCase().includes(q))
+    );
   }, [evaluatedWorkers, workerSearchQuery]);
 
   // Combine importance and profile data into flat list
+  // Combine importance and profile data into deduplicated flat list
   const allSkills: FlattenedSkill[] = useMemo(() => {
     const map = new Map<string, FlattenedSkill>();
 
     importanceData.forEach(entry => {
       const level = entry.importance_level;
       let anchor = 1;
-      let importanceLabel: FlattenedSkill['importanceLabel'] = 'Somewhat Important';
+      let importanceLabel: FlattenedSkill['importanceLabel'] = 'Low Important';
 
       if (level === 'isVeryImportantFor') {
         anchor = 4;
-        importanceLabel = 'Very Important';
+        importanceLabel = 'High Important';
       } else if (level === 'isImportantFor') {
         anchor = 2;
-        importanceLabel = 'Important';
+        importanceLabel = 'Medium Important';
       } else if (level === 'isSomewhatImportantFor') {
         anchor = 1;
-        importanceLabel = 'Somewhat Important';
+        importanceLabel = 'Low Important';
       } else if (level === 'isLessImportantFor') {
         anchor = 0;
-        importanceLabel = 'Less Important';
+        importanceLabel = 'Not Important';
       }
 
       entry.skills.forEach(s => {
-        map.set(s.id, {
-          id: s.id,
-          name: formatLabel(s.id),
-          category: categorizeSkill(s.id),
-          score: s.score,
-          anchor,
-          importanceLabel,
-        });
+        const normKey = normalizeSkillKey(s.id);
+        const existing = map.get(normKey);
+        // Keep the entry with higher score or higher importance anchor
+        if (!existing || s.score > existing.score || (s.score === existing.score && anchor > existing.anchor)) {
+          map.set(normKey, {
+            id: s.id,
+            name: formatLabel(s.id),
+            category: categorizeSkill(s.id),
+            score: s.score,
+            anchor,
+            importanceLabel,
+          });
+        }
       });
     });
 
     profileData.forEach(p => {
-      if (!map.has(p.id)) {
+      const normKey = normalizeSkillKey(p.id);
+      if (!map.has(normKey)) {
         let anchor = 0;
-        let importanceLabel: FlattenedSkill['importanceLabel'] = 'Less Important';
-        if (p.score >= 75) { anchor = 4; importanceLabel = 'Very Important'; }
-        else if (p.score >= 50) { anchor = 2; importanceLabel = 'Important'; }
-        else if (p.score >= 25) { anchor = 1; importanceLabel = 'Somewhat Important'; }
+        let importanceLabel: FlattenedSkill['importanceLabel'] = 'Not Important';
+        if (p.score >= 75) { anchor = 4; importanceLabel = 'High Important'; }
+        else if (p.score >= 50) { anchor = 2; importanceLabel = 'Medium Important'; }
+        else if (p.score >= 25) { anchor = 1; importanceLabel = 'Low Important'; }
 
-        map.set(p.id, {
+        map.set(normKey, {
           id: p.id,
           name: formatLabel(p.id),
           category: categorizeSkill(p.id),
@@ -426,10 +479,10 @@ export default function JobPositionsView({
     return Array.from(map.values());
   }, [importanceData, profileData]);
 
-  // Filter skills based on search & active tier pill
+  // Filter skills based on search & selected tiers
   const filteredSkills = useMemo(() => {
     const filtered = allSkills.filter(s => {
-      if (selectedTierFilter !== 'all' && s.importanceLabel !== selectedTierFilter) {
+      if (selectedTiers.length > 0 && !selectedTiers.includes(s.importanceLabel)) {
         return false;
       }
       if (skillSearchQuery.trim()) {
@@ -447,74 +500,68 @@ export default function JobPositionsView({
     if (sortCol && sortDir) {
       return [...filtered].sort((a, b) => {
         const mult = sortDir === 'asc' ? 1 : -1;
-        if (sortCol === 'code') return mult * a.id.localeCompare(b.id);
         if (sortCol === 'name') return mult * a.name.localeCompare(b.name);
         if (sortCol === 'category') return mult * a.category.localeCompare(b.category);
+        if (sortCol === 'importance') {
+          if (a.anchor !== b.anchor) return mult * (a.anchor - b.anchor);
+          return mult * (a.score - b.score);
+        }
         if (sortCol === 'score') return mult * (a.score - b.score);
         return 0;
       });
     }
     return filtered;
-  }, [allSkills, selectedTierFilter, skillSearchQuery, sortCol, sortDir]);
+  }, [allSkills, selectedTiers, skillSearchQuery, sortCol, sortDir]);
 
   // Group skills by Tier for the Card Matrix view
   const tierGroups = useMemo(() => {
     const tiers = [
       {
-        key: 'Very Important',
-        label: 'Very Important',
+        key: 'High Important',
+        label: 'High Important',
         desc: 'High priority core capabilities (Score ≥ 75 / Anchor 3)',
         dotClass: 'very-important',
         barColor: '#ef4444',
-        skills: filteredSkills.filter(s => s.importanceLabel === 'Very Important'),
+        skills: filteredSkills.filter(s => s.importanceLabel === 'High Important'),
       },
       {
-        key: 'Important',
-        label: 'Important',
+        key: 'Medium Important',
+        label: 'Medium Important',
         desc: 'Essential operational skills (Score 50–74 / Anchor 2)',
         dotClass: 'important',
         barColor: '#f59e0b',
-        skills: filteredSkills.filter(s => s.importanceLabel === 'Important'),
+        skills: filteredSkills.filter(s => s.importanceLabel === 'Medium Important'),
       },
       {
-        key: 'Somewhat Important',
-        label: 'Somewhat Important',
+        key: 'Low Important',
+        label: 'Low Important',
         desc: 'Secondary support capabilities (Score 25–49 / Anchor 1)',
         dotClass: 'somewhat-important',
         barColor: '#3b82f6',
-        skills: filteredSkills.filter(s => s.importanceLabel === 'Somewhat Important'),
+        skills: filteredSkills.filter(s => s.importanceLabel === 'Low Important'),
       },
       {
-        key: 'Less Important',
-        label: 'Less Important',
+        key: 'Not Important',
+        label: 'Not Important',
         desc: 'Supplementary skills (Score < 25 / Anchor 0)',
         dotClass: 'less-important',
         barColor: '#94a3b8',
-        skills: filteredSkills.filter(s => s.importanceLabel === 'Less Important'),
+        skills: filteredSkills.filter(s => s.importanceLabel === 'Not Important'),
       },
     ];
 
-    if (selectedTierFilter !== 'all') {
-      return tiers.filter(t => t.key === selectedTierFilter);
+    if (selectedTiers.length > 0) {
+      return tiers.filter(t => selectedTiers.includes(t.key));
     }
     return tiers;
-  }, [filteredSkills, selectedTierFilter]);
-
-  // Counts for pills
-  const counts = useMemo(() => ({
-    all: allSkills.length,
-    veryImportant: allSkills.filter(s => s.importanceLabel === 'Very Important').length,
-    important: allSkills.filter(s => s.importanceLabel === 'Important').length,
-    somewhatImportant: allSkills.filter(s => s.importanceLabel === 'Somewhat Important').length,
-    lessImportant: allSkills.filter(s => s.importanceLabel === 'Less Important').length,
-  }), [allSkills]);
+  }, [filteredSkills, selectedTiers]);
 
   const handleSort = (col: SortCol) => {
     if (sortCol !== col) {
       setSortCol(col);
-      setSortDir(col === 'score' ? 'desc' : 'asc');
+      setSortDir(col === 'score' || col === 'importance' ? 'desc' : 'asc');
     } else {
-      if (col === 'score') {
+      if (col === 'score' || col === 'importance') {
         if (sortDir === 'desc') {
           setSortDir('asc');
         } else if (sortDir === 'asc') {
@@ -538,11 +585,13 @@ export default function JobPositionsView({
 
   const sortIcon = (col: SortCol) => {
     if (sortCol !== col || !sortDir) return <img src="./up-down.png" alt="Sort" className="jp-sort-icon-img" />;
-    const isScore = col === 'score';
-    const label = isScore
-      ? (sortDir === 'asc' ? '0-100' : '100-0')
-      : (sortDir === 'asc' ? 'a-z' : 'z-a');
-    return <span className="wp-sort-badge">{label}</span>;
+    if (col === 'score') {
+      return <span className="wp-sort-badge">{sortDir === 'asc' ? '0-100' : '100-0'}</span>;
+    }
+    if (col === 'importance') {
+      return <span className="wp-sort-badge">{sortDir === 'asc' ? 'Low-High' : 'High-Low'}</span>;
+    }
+    return <span className="wp-sort-badge">{sortDir === 'asc' ? 'a-z' : 'z-a'}</span>;
   };
 
   return (
@@ -637,7 +686,7 @@ export default function JobPositionsView({
           ) : selectedJob ? (
             <div className="wp-content-fade">
               {/* Job Header */}
-              <div className="wp-worker-header">
+              <div className="wp-worker-header" style={{ paddingBottom: 12, marginBottom: 8 }}>
                 <div className="wp-worker-id">
                   <h1 className="wp-worker-id-value" style={{ margin: 0, lineHeight: 1.2 }}>
                     {formatLabel(selectedJob.id)}
@@ -646,7 +695,7 @@ export default function JobPositionsView({
               </div>
 
               {/* Main Content Section */}
-              <div className="wp-section">
+              <div className="wp-section jp-section">
                 {/* ── View Switcher Tabs ── */}
                 <div className="jp-tab-bar">
                   <button
@@ -658,14 +707,16 @@ export default function JobPositionsView({
                     <span className="jp-tab-badge">{allSkills.length}</span>
                   </button>
 
-                  <button
-                    className={`jp-tab-btn ${activeTab === 'workers' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('workers')}
-                  >
-                    <UsersIcon />
-                    Evaluated Workers
-                    <span className="jp-tab-badge">{evaluatedWorkers.length}</span>
-                  </button>
+                  {evaluatedWorkers.length > 0 && (
+                    <button
+                      className={`jp-tab-btn ${activeTab === 'workers' ? 'active' : ''}`}
+                      onClick={() => setActiveTab('workers')}
+                    >
+                      <UsersIcon />
+                      Evaluated Workers
+                      <span className="jp-tab-badge">{evaluatedWorkers.length}</span>
+                    </button>
+                  )}
 
                   <button
                     className={`jp-tab-btn ${activeTab === 'table' ? 'active' : ''}`}
@@ -677,8 +728,8 @@ export default function JobPositionsView({
                 </div>
 
                 {/* Section Controls */}
-                <div className="wp-section-header" style={{ marginBottom: 12 }}>
-                  {activeTab === 'workers' ? (
+                <div className="wp-section-header" style={{ marginBottom: 0 }}>
+                  {activeTab === 'workers' && evaluatedWorkers.length > 0 ? (
                     <div className="wp-search-wrapper" style={{ flex: 1, maxWidth: 320, marginBottom: 0 }}>
                       <span className="wp-search-icon"><SearchIcon /></span>
                       <input
@@ -704,8 +755,8 @@ export default function JobPositionsView({
                       ) : null}
                     </div>
                   ) : (
-                    <>
-                      <div className="wp-search-wrapper" style={{ flex: 1, maxWidth: 280, marginBottom: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', flexWrap: 'wrap' }}>
+                      <div className="wp-search-wrapper" style={{ flex: 1, maxWidth: 300, marginBottom: 0 }}>
                         <span className="wp-search-icon"><SearchIcon /></span>
                         <input
                           type="text"
@@ -730,37 +781,93 @@ export default function JobPositionsView({
                         ) : null}
                       </div>
 
-                      {/* Tier Filter Pills */}
-                      <div className="jp-tier-pills">
+                      {/* Importance filter dropdown */}
+                      <div className="wp-dots-wrapper" style={{ position: 'relative' }} ref={tierDropdownRef}>
                         <button
-                          className={`jp-tier-pill ${selectedTierFilter === 'all' ? 'active' : ''}`}
-                          onClick={() => setSelectedTierFilter('all')}
+                          className={`wp-btn-dots ${tierFilterOpen || selectedTiers.length > 0 ? 'active' : ''}`}
+                          id="btn-importance-filter"
+                          onClick={() => setTierFilterOpen(v => !v)}
+                          aria-label="Filter by Importance"
+                          title="Filter by Importance"
+                          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', width: 'auto' }}
                         >
-                          All ({counts.all})
+                          <FilterIcon />
+                          <span style={{ fontSize: '0.8rem', fontWeight: 500 }}>Importance</span>
+                          {selectedTiers.length > 0 && (
+                            <span style={{
+                              background: '#ffffff', color: '#0f2233', borderRadius: '99px',
+                              fontSize: '0.7rem', fontWeight: 700, padding: '1px 7px', marginLeft: 2
+                            }}>{selectedTiers.length}</span>
+                          )}
                         </button>
-                        <button
-                          className={`jp-tier-pill ${selectedTierFilter === 'Very Important' ? 'active' : ''}`}
-                          onClick={() => setSelectedTierFilter('Very Important')}
-                        >
-                          <span className="jp-tier-pill-dot very-important" />
-                          Very Important ({counts.veryImportant})
-                        </button>
-                        <button
-                          className={`jp-tier-pill ${selectedTierFilter === 'Important' ? 'active' : ''}`}
-                          onClick={() => setSelectedTierFilter('Important')}
-                        >
-                          <span className="jp-tier-pill-dot important" />
-                          Important ({counts.important})
-                        </button>
-                        <button
-                          className={`jp-tier-pill ${selectedTierFilter === 'Somewhat Important' ? 'active' : ''}`}
-                          onClick={() => setSelectedTierFilter('Somewhat Important')}
-                        >
-                          <span className="jp-tier-pill-dot somewhat-important" />
-                          Somewhat ({counts.somewhatImportant})
-                        </button>
+
+                        {tierFilterOpen && (
+                          <div className="wp-dropdown" id="importance-filter-dropdown" style={{ left: 0, right: 'auto', minWidth: 260, maxHeight: 340, overflowY: 'auto' }}>
+                            <div style={{ padding: '6px 12px 4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Filter by Importance</span>
+                              {selectedTiers.length > 0 && (
+                                <button
+                                  onClick={() => setSelectedTiers([])}
+                                  style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', fontSize: '0.75rem', padding: 0 }}
+                                >Clear all</button>
+                              )}
+                            </div>
+                            <div style={{ height: 1, background: 'rgba(255,255,255,0.08)', margin: '4px 0' }} />
+                            {[
+                              { key: 'High Important', label: 'High Important', color: '#ef4444' },
+                              { key: 'Medium Important', label: 'Medium Important', color: '#f59e0b' },
+                              { key: 'Low Important', label: 'Low Important', color: '#3b82f6' },
+                              { key: 'Not Important', label: 'Not Important', color: '#94a3b8' },
+                            ]
+                              .map(t => ({
+                                ...t,
+                                count: allSkills.filter(s => s.importanceLabel === t.key).length,
+                              }))
+                              .filter(t => t.count > 0)
+                              .map(t => {
+                                const checked = selectedTiers.includes(t.key);
+                                return (
+                                  <button
+                                    key={t.key}
+                                    className="wp-dropdown-item"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedTiers(prev =>
+                                        checked ? prev.filter(x => x !== t.key) : [...prev, t.key]
+                                      );
+                                    }}
+                                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+                                  >
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                      <span style={{
+                                        width: 16, height: 16, borderRadius: 4, flexShrink: 0,
+                                        border: `2px solid ${checked ? '#ffffff' : 'rgba(255,255,255,0.3)'}`,
+                                        background: 'transparent',
+                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                        transition: 'all 0.15s',
+                                        pointerEvents: 'none',
+                                      }}>
+                                        {checked && (
+                                          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                                            <polyline points="2 6 5 9 10 3" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                          </svg>
+                                        )}
+                                      </span>
+                                      <span style={{
+                                        width: 8, height: 8, borderRadius: '50%', background: t.color, flexShrink: 0
+                                      }} />
+                                      <span style={{ fontSize: '0.82rem' }}>{t.label}</span>
+                                    </div>
+                                    <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.45)', fontWeight: 600 }}>
+                                      {t.count}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                          </div>
+                        )}
                       </div>
-                    </>
+                    </div>
                   )}
                 </div>
 
@@ -775,7 +882,7 @@ export default function JobPositionsView({
 
                     <div className="jp-tier-sections">
                       {tierGroups.map(tier => {
-                        if (selectedTierFilter === 'all' && tier.skills.length === 0) return null;
+                        if (selectedTiers.length === 0 && tier.skills.length === 0) return null;
 
                         return (
                           <div key={tier.key} className="jp-tier-block">
@@ -815,7 +922,6 @@ export default function JobPositionsView({
 
                                     <div className="jp-skill-card-footer">
                                       <span className="jp-skill-card-cat-tag">{s.category}</span>
-                                      <span className="jp-skill-card-id-tag" title={s.id}>{s.id}</span>
                                     </div>
                                   </div>
                                 ))}
@@ -825,9 +931,9 @@ export default function JobPositionsView({
                         );
                       })}
 
-                      {!loadingDetail && selectedTierFilter === 'all' && filteredSkills.length === 0 && (
+                      {!loadingDetail && filteredSkills.length === 0 && (
                         <div className="wp-table-empty visible">
-                          <p>No skills or abilities match the search query.</p>
+                          <p>No skills or abilities match the filter criteria.</p>
                         </div>
                       )}
                     </div>
@@ -835,7 +941,7 @@ export default function JobPositionsView({
                 )}
 
                 {/* ── TAB 2: Evaluated Workers ── */}
-                {activeTab === 'workers' && (
+                {activeTab === 'workers' && evaluatedWorkers.length > 0 && (
                   <div className="jp-tab-content-scroll">
                     {evaluatedWorkers.length === 0 ? (
                       <div className="wp-empty-state" style={{ padding: '40px 20px' }}>
@@ -851,39 +957,44 @@ export default function JobPositionsView({
                       </div>
                     ) : (
                       <div className="jp-workers-card-grid">
-                        {filteredEvaluatedWorkers.map(w => (
-                          <div
-                            key={w.id}
-                            className="jp-worker-item-card"
-                            onClick={() => onSelectWorker?.(w.id)}
-                            role="button"
-                            tabIndex={0}
-                            onKeyDown={e => e.key === 'Enter' && onSelectWorker?.(w.id)}
-                            style={{ cursor: onSelectWorker ? 'pointer' : 'default' }}
-                            title={`Open Worker Information for ${[w.first_name, w.surname].filter(Boolean).join(' ') || w.id}`}
-                          >
-                            <div className="jp-worker-avatar-box">
-                              {w.first_name ? w.first_name[0] : w.id[0]}
+                        {filteredEvaluatedWorkers.map(w => {
+                          const fullName = [w.first_name, w.surname].filter(Boolean).join(' ');
+                          return (
+                            <div
+                              key={w.id}
+                              className="jp-worker-item-card"
+                              onClick={() => onSelectWorker?.(w.id)}
+                              role="button"
+                              tabIndex={0}
+                              onKeyDown={e => e.key === 'Enter' && onSelectWorker?.(w.id)}
+                              style={{ cursor: onSelectWorker ? 'pointer' : 'default' }}
+                              title={`Open Worker Information for ${w.id}${fullName ? ` (${fullName})` : ''}`}
+                            >
+                              <div className="jp-worker-avatar-box">
+                                {w.first_name ? w.first_name[0].toUpperCase() : w.id[0]}
+                              </div>
+                              <div className="jp-worker-info-box" style={{ flex: 1 }}>
+                                <span className="jp-worker-name-text">
+                                  {w.id}
+                                </span>
+                                <span className="jp-worker-id-text">
+                                  {fullName || 'Worker'}
+                                </span>
+                              </div>
+                              <div style={{ color: 'rgba(255,255,255,0.4)', display: 'flex', alignItems: 'center' }}>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                              </div>
                             </div>
-                            <div className="jp-worker-info-box" style={{ flex: 1 }}>
-                              <span className="jp-worker-name-text">
-                                {[w.first_name, w.surname].filter(Boolean).join(' ') || w.id}
-                              </span>
-                              <span className="jp-worker-id-text">ID: {w.id}</span>
-                            </div>
-                            <div style={{ color: 'rgba(255,255,255,0.4)', display: 'flex', alignItems: 'center' }}>
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="9 18 15 12 9 6"></polyline>
-                              </svg>
-                            </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
                   </div>
                 )}
 
-                {/* ── TAB 4: Raw Table View ── */}
+                {/* ── Table View ── */}
                 {activeTab === 'table' && (
                   <div className="wp-table-wrapper" style={{ position: 'relative' }}>
                     {loadingDetail && (
@@ -894,18 +1005,15 @@ export default function JobPositionsView({
 
                     <table className="wp-table" id="job-skills-table" style={{ opacity: loadingDetail ? 0.6 : 1 }}>
                       <colgroup>
-                        <col style={{ width: '22%' }} />
-                        <col style={{ width: '38%' }} />
+                        <col style={{ width: '40%' }} />
                         <col style={{ width: '25%' }} />
+                        <col style={{ width: '20%' }} />
                         <col style={{ width: '15%' }} />
                       </colgroup>
                       <thead>
                         <tr>
-                          <th className={`wp-th-sortable${sortCol === 'code' ? ' wp-th-sorted' : ''}`} onClick={() => handleSort('code')}>
-                            SKILL / ABILITY {sortIcon('code')}
-                          </th>
                           <th className={`wp-th-sortable${sortCol === 'name' ? ' wp-th-sorted' : ''}`} onClick={() => handleSort('name')}>
-                            NAME {sortIcon('name')}
+                            SKILL / ABILITY {sortIcon('name')}
                           </th>
                           <th className={`wp-th-sortable${sortCol === 'category' ? ' wp-th-sorted' : ''}`} onClick={() => handleSort('category')}>
                             CATEGORY{' '}
@@ -913,6 +1021,9 @@ export default function JobPositionsView({
                               <img src="./question.png" alt="Help" className="wp-help-icon-img" onClick={(e) => e.stopPropagation()} />
                             </QualifierTooltip>{' '}
                             {sortIcon('category')}
+                          </th>
+                          <th className={`wp-th-sortable${sortCol === 'importance' ? ' wp-th-sorted' : ''}`} onClick={() => handleSort('importance')}>
+                            IMPORTANCE {sortIcon('importance')}
                           </th>
                           <th className={`wp-th-sortable${sortCol === 'score' ? ' wp-th-sorted' : ''}`} onClick={() => handleSort('score')}>
                             O*NET SCORE{' '}
@@ -939,17 +1050,55 @@ export default function JobPositionsView({
                                       <polyline points="6 9 12 15 18 9"></polyline>
                                     </svg>
                                   </span>
-                                  <span className="wp-icf-code">{s.id}</span>
+                                  <span className="wp-icf-code">{s.name}</span>
                                 </div>
                               </td>
                               <td>
-                                <div className="wp-icf-name-cell">
-                                  <span className="wp-icf-name">{s.name}</span>
-                                </div>
-                              </td>
-                              <td>
-                                <span className="wp-icf-category" style={{ fontSize: '0.75rem', opacity: 0.8 }}>
+                                <span className="wp-icf-category" style={{ fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.75)' }}>
                                   {s.category}
+                                </span>
+                              </td>
+                              <td>
+                                <span
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                    padding: '2px 8px',
+                                    borderRadius: '4px',
+                                    fontSize: '0.74rem',
+                                    fontWeight: 600,
+                                    background:
+                                      s.importanceLabel === 'High Important' ? 'rgba(239, 68, 68, 0.15)' :
+                                      s.importanceLabel === 'Medium Important' ? 'rgba(245, 158, 11, 0.15)' :
+                                      s.importanceLabel === 'Low Important' ? 'rgba(59, 130, 246, 0.15)' :
+                                      'rgba(148, 163, 184, 0.15)',
+                                    color:
+                                      s.importanceLabel === 'High Important' ? '#ef4444' :
+                                      s.importanceLabel === 'Medium Important' ? '#f59e0b' :
+                                      s.importanceLabel === 'Low Important' ? '#3b82f6' :
+                                      '#94a3b8',
+                                    border: `1px solid ${
+                                      s.importanceLabel === 'High Important' ? 'rgba(239, 68, 68, 0.3)' :
+                                      s.importanceLabel === 'Medium Important' ? 'rgba(245, 158, 11, 0.3)' :
+                                      s.importanceLabel === 'Low Important' ? 'rgba(59, 130, 246, 0.3)' :
+                                      'rgba(148, 163, 184, 0.3)'
+                                    }`
+                                  }}
+                                >
+                                  <span
+                                    style={{
+                                      width: 6,
+                                      height: 6,
+                                      borderRadius: '50%',
+                                      backgroundColor:
+                                        s.importanceLabel === 'High Important' ? '#ef4444' :
+                                        s.importanceLabel === 'Medium Important' ? '#f59e0b' :
+                                        s.importanceLabel === 'Low Important' ? '#3b82f6' :
+                                        '#94a3b8'
+                                    }}
+                                  />
+                                  {s.importanceLabel}
                                 </span>
                               </td>
                               <td>
@@ -960,12 +1109,29 @@ export default function JobPositionsView({
                             </tr>,
                             isExpanded ? (
                               <tr key={`${s.id}-${i}-detail`} className="wp-condition-detail-row">
-                                <td />
-                                <td colSpan={3}>
-                                  <div className="wp-condition-description">
-                                    <p className="wp-condition-description-main">
-                                      <strong>O*NET Demand Level:</strong> {s.score} / 100 — Classified under SWRL as <strong>{s.importanceLabel}</strong> (Anchor weight: {s.anchor}).
+                                <td colSpan={4} style={{ paddingLeft: 36, paddingTop: 10, paddingBottom: 14 }}>
+                                  <div className="wp-condition-description" style={{ maxWidth: '100%', padding: 0 }}>
+                                    <p className="wp-condition-description-main" style={{ marginBottom: 8, fontSize: '0.86rem', color: '#ffffff' }}>
+                                      <strong>Capability Demand:</strong> Required operational capability for <strong>{formatLabel(selectedJob.id)}</strong>.
                                     </p>
+                                    <div style={{ display: 'flex', gap: 28, fontSize: '0.8rem', color: 'rgba(255,255,255,0.7)', flexWrap: 'wrap', alignItems: 'center' }}>
+                                      <div>
+                                        <span style={{ opacity: 0.55 }}>Domain: </span>
+                                        <strong style={{ color: '#ffffff' }}>{s.category}</strong>
+                                      </div>
+                                      <div>
+                                        <span style={{ opacity: 0.55 }}>Importance: </span>
+                                        <strong style={{ color: '#ffffff' }}>{s.importanceLabel}</strong>
+                                      </div>
+                                      <div>
+                                        <span style={{ opacity: 0.55 }}>O*NET Score: </span>
+                                        <strong style={{ color: '#ffffff' }}>{s.score} / 100</strong>
+                                      </div>
+                                      <div>
+                                        <span style={{ opacity: 0.55 }}>Anchor: </span>
+                                        <strong style={{ color: '#ffffff' }}>{s.anchor}</strong>
+                                      </div>
+                                    </div>
                                   </div>
                                 </td>
                               </tr>
@@ -998,74 +1164,37 @@ export default function JobPositionsView({
         </div>
       </main>
 
-      {/* ── Import Jobs: Not Yet Implemented Modal ── */}
-      {importModalOpen && (
-        <div className="wp-modal-backdrop" onClick={() => setImportModalOpen(false)}>
-          <div
-            className="wp-modal jp-not-implemented-modal"
-            onClick={e => e.stopPropagation()}
-            style={{ maxWidth: 460, position: 'relative' }}
-          >
-            <button
-              className="wp-modal-header-close-btn"
-              onClick={() => setImportModalOpen(false)}
-              aria-label="Close"
-            >
-              <XIcon />
-            </button>
-
-            <div
-              className="wp-modal-success-circle"
-              style={{
-                background: 'rgba(77, 217, 192, 0.1)',
-                borderColor: 'rgba(77, 217, 192, 0.25)',
-                marginBottom: 14,
-              }}
-            >
-              <ToolIcon />
-            </div>
-
-            <div className="jp-modal-badge">
-              Coming Soon
-            </div>
-
-            <h3 className="wp-modal-title" style={{ marginTop: 6, marginBottom: 8, fontSize: '1.2rem' }}>
-              Feature Not Yet Implemented
-            </h3>
-
-            <p
-              className="wp-modal-sub"
-              style={{
-                fontSize: '0.86rem',
-                color: 'rgba(255, 255, 255, 0.7)',
-                lineHeight: 1.55,
-                marginBottom: 18,
-              }}
-            >
-              The <strong>Import Jobs</strong> feature is currently not yet implemented. Support for importing custom O*NET job positions and ontology datasets will be available in an upcoming release.
-            </p>
-
-            <div className="jp-modal-info-card">
-              <div className="jp-modal-info-row">
-                <span className="jp-modal-info-label">Module:</span>
-                <span className="jp-modal-info-val">Job Position Ingestion</span>
-              </div>
-              <div className="jp-modal-info-row">
-                <span className="jp-modal-info-label">Status:</span>
-                <span className="jp-modal-info-val" style={{ color: '#4DD9C0' }}>Under Development</span>
+      {/* ── Import Jobs: Not Yet Implemented Modal (Portal to body for full overlay blur) ── */}
+      {importModalOpen &&
+        createPortal(
+          <div className="uom-overlay" onClick={() => setImportModalOpen(false)}>
+            <div className="uom-container" onClick={e => e.stopPropagation()}>
+              <div className="uom-content">
+                <div className="uom-icon-wrapper" style={{ borderColor: 'rgba(77, 217, 192, 0.3)' }}>
+                  <svg className="uom-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                  </svg>
+                </div>
+                <h2 className="uom-title">Feature Not Yet Implemented</h2>
+                <p className="uom-description">
+                  The <strong>Import Jobs</strong> feature is currently under development. Support for importing custom O*NET job positions and ontology datasets will be available in an upcoming release.
+                </p>
+                <div className="uom-info-box">
+                  The job position ingestion module and custom taxonomy mapping will be configured automatically once available.
+                </div>
+                <div className="uom-actions">
+                  <button className="uom-btn-primary" onClick={() => setImportModalOpen(false)}>
+                    Got it
+                  </button>
+                  <button className="uom-btn-secondary" onClick={() => setImportModalOpen(false)}>
+                    Cancel
+                  </button>
+                </div>
               </div>
             </div>
-
-            <button
-              className="wp-modal-close-btn"
-              style={{ marginTop: 20 }}
-              onClick={() => setImportModalOpen(false)}
-            >
-              Got it
-            </button>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }

@@ -10,6 +10,7 @@ import {
   selectWorker,
   importWorkers,
   deleteWorker,
+  reloadService,
   type ServiceStatus,
   type Worker,
   type HealthCondition,
@@ -227,7 +228,14 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
   const [archivedWorkerIds, setArchivedWorkerIds] = useState<Set<string>>(() => {
     try {
       const stored = localStorage.getItem('archivedWorkers');
-      return stored ? new Set(JSON.parse(stored)) : new Set();
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          const ids = parsed.map((id: string) => (id === 'GinoRossi' ? '614925' : id));
+          return new Set(ids);
+        }
+      }
+      return new Set();
     } catch {
       return new Set();
     }
@@ -500,6 +508,16 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
     return () => { if (pollRef.current) clearTimeout(pollRef.current); };
   }, [poll]);
 
+  const handleRetry = useCallback(async () => {
+    setServiceError(null);
+    try {
+      await reloadService();
+    } catch (e) {
+      console.error('Failed to trigger reload:', e);
+    }
+    poll();
+  }, [poll]);
+
   // ── Fetch workers once service is ready ────────────────────────────
   useEffect(() => {
     if (!isReady) return;
@@ -618,7 +636,7 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
         w.surname.toLowerCase().includes(q)
       );
     })
-    .sort((a, b) => displayName(a).localeCompare(displayName(b), undefined, { sensitivity: 'base' }));
+    .sort((a, b) => a.id.localeCompare(b.id, undefined, { sensitivity: 'base', numeric: true }));
 
   // Await the selection API so the ontology is flipped BEFORE JobAnalysisView
   // fires its /match request. Without this, the SPARQL FILTER(?selected = true)
@@ -916,7 +934,7 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
             serviceStatus={serviceStatus}
             serviceError={serviceError}
             archivedWorkerIds={archivedWorkerIds}
-            onRetry={() => { setServiceError(null); poll(); }}
+            onRetry={handleRetry}
             onSelectWorker={(workerId) => {
               const target = workers.find(w => w.id === workerId);
               if (target) {
@@ -1118,10 +1136,10 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                           aria-busy={isSwitching}
                           onKeyDown={e => e.key === 'Enter' && handleSelectWorker(w)}>
                           {isSwitching
-                            ? <span className="wp-worker-switching-label">{displayName(w)}<span className="wp-worker-switching-dot" /></span>
+                            ? <span className="wp-worker-switching-label">{w.id}<span className="wp-worker-switching-dot" /></span>
                             : (
                               <>
-                                <span className="wp-worker-name">{displayName(w)}</span>
+                                <span className="wp-worker-name">{w.id}</span>
                                 <button
                                   className="wp-worker-delete-btn"
                                   onClick={(e) => handleDeleteWorker(e, w)}
@@ -1168,7 +1186,7 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
               <LoadingScreen
                 status={serviceStatus}
                 error={serviceError}
-                onRetry={() => { setServiceError(null); poll(); }}
+                onRetry={handleRetry}
               />
             ) : selectedWorker ? (
               /* ── Selected worker view ── */
@@ -1193,28 +1211,32 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                     {/* Worker header — hidden when Wizard is active */}
                     {!isWizardOpen && (
                       <div className="wp-worker-header">
-                        <div className="wp-worker-id">
-                          <span className="wp-worker-id-label">ID Number:</span>
-                          <span className="wp-worker-id-value">{selectedWorker.id}</span>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: 24, flex: 1, flexWrap: 'wrap' }}>
+                          <div className="wp-worker-id">
+                            <span className="wp-worker-id-label">ID Number:</span>
+                            <span className="wp-worker-id-value">{selectedWorker.id}</span>
+                          </div>
+                          <div className="wp-worker-meta">
+                            {(selectedWorker.first_name || selectedWorker.surname) && (
+                              <span>
+                                Name: <strong>
+                                  {[selectedWorker.first_name, selectedWorker.surname].filter(Boolean).join(' ')}
+                                </strong>
+                              </span>
+                            )}
+                            <span>Jobs evaluated: <strong>{selectedWorker.evaluated_for_jobs.length}</strong></span>
+                          </div>
                         </div>
-                        <div className="wp-worker-meta" style={{ flex: 1 }}>
-                          {(selectedWorker.first_name || selectedWorker.surname) && (
-                            <span>
-                              Name: <strong>
-                                {[selectedWorker.first_name, selectedWorker.surname].filter(Boolean).join(' ')}
-                              </strong>
-                            </span>
-                          )}
-                          <span>Jobs evaluated: <strong>{selectedWorker.evaluated_for_jobs.length}</strong></span>
-                        </div>
-                        <button
-                          className="wp-btn-secondary"
-                          onClick={() => toggleArchiveStatus(selectedWorker.id)}
-                          style={{ alignSelf: 'center', display: 'flex', alignItems: 'center', gap: '6px' }}
-                        >
-                          <ArchiveIcon />
-                          {archivedWorkerIds.has(selectedWorker.id) ? 'Unarchive Worker' : 'Archive Worker'}
-                        </button>
+                        {archivedWorkerIds.has(selectedWorker.id) && (
+                          <button
+                            className="wp-btn-secondary"
+                            onClick={() => toggleArchiveStatus(selectedWorker.id)}
+                            style={{ alignSelf: 'center', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          >
+                            <ArchiveIcon />
+                            Unarchive Worker
+                          </button>
+                        )}
                       </div>
                     )}
 
@@ -1366,6 +1388,18 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
                                       </>
                                     )}
                                   </button>
+                                  {!archivedWorkerIds.has(selectedWorker.id) && (
+                                    <button
+                                      className="wp-dropdown-item"
+                                      id="btn-archive-worker"
+                                      onClick={() => {
+                                        setDotsMenuOpen(false);
+                                        toggleArchiveStatus(selectedWorker.id);
+                                      }}
+                                    >
+                                      <ArchiveIcon /> Archive Worker
+                                    </button>
+                                  )}
                                 </div>
                               )}
                             </div>

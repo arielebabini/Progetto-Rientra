@@ -259,10 +259,10 @@ export function OnetScoreGuide() {
         Standardized score indicating capability importance:
       </div>
       <div className="wp-service-tooltip-stats">
-        <div><span>75 – 100:</span> <strong style={{ color: '#f87171' }}>Very Important</strong></div>
-        <div><span>50 – 74:</span> <strong style={{ color: '#fb923c' }}>Important</strong></div>
-        <div><span>25 – 49:</span> <strong style={{ color: '#60a5fa' }}>Somewhat Important</strong></div>
-        <div><span>0 – 24:</span> <strong style={{ color: 'rgba(255, 255, 255, 0.7)' }}>Less Important</strong></div>
+        <div><span>75 – 100:</span> <strong style={{ color: '#f87171' }}>High Important</strong></div>
+        <div><span>50 – 74:</span> <strong style={{ color: '#fb923c' }}>Medium Important</strong></div>
+        <div><span>25 – 49:</span> <strong style={{ color: '#60a5fa' }}>Low Important</strong></div>
+        <div><span>0 – 24:</span> <strong style={{ color: 'rgba(255, 255, 255, 0.7)' }}>Not Important</strong></div>
       </div>
     </div>
   );

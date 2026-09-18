@@ -11,6 +11,9 @@
     "prebuild": "node scripts/prepare-runtimes.js",
     "build": "tsc -b && vite build",
     "build:app": "npm run build && electron-builder",
+    "build:mac": "npm run build && electron-builder --mac",
+    "build:win": "npm run build && electron-builder --win",
+    "build:all": "npm run build && electron-builder -mw",
     "lint": "eslint .",
     "preview": "vite preview"
   },

@@ -698,29 +698,34 @@ def _run_pellet(onto) -> Optional[float]:
         safe_entity_2_type = {k: v for k, v in entity_2_type.items() if k is not None}
         return orig_apply_reasoning(world, ontology, debug, safe_parents, safe_equivs, safe_entity_2_type)
 
-    try:
-        ThingMeta.__setattr__ = patched_setattr  # type: ignore[assignment]
-        _owl_reasoning._apply_reasoning_results = safe_apply_reasoning_results
-        stderr_buf = io.StringIO()
-        with contextlib.redirect_stderr(stderr_buf):
-            with onto:
-                sync_reasoner_pellet(
-                    infer_property_values=True,
-                    infer_data_property_values=True,
-                )
-        pellet_log = stderr_buf.getvalue()
-        time_match = re.search(r"Pellet took ([\d.]+)", pellet_log)
-        return float(time_match.group(1)) if time_match else None
-    except Exception as exc:
-        msg = str(exc)
-        if "UnsupportedClassVersionError" in msg:
-            raise RuntimeError(
-                f"Java version too old for Pellet. Requires Java 17+. Actual error: {msg}"
-            ) from exc
-        raise RuntimeError(f"Pellet error: {exc}") from exc
-    finally:
-        ThingMeta.__setattr__ = orig_setattr
-        _owl_reasoning._apply_reasoning_results = orig_apply_reasoning
+    import time
+    for attempt in range(2):
+        try:
+            ThingMeta.__setattr__ = patched_setattr  # type: ignore[assignment]
+            _owl_reasoning._apply_reasoning_results = safe_apply_reasoning_results
+            stderr_buf = io.StringIO()
+            with contextlib.redirect_stderr(stderr_buf):
+                with onto:
+                    sync_reasoner_pellet(
+                        infer_property_values=True,
+                        infer_data_property_values=True,
+                    )
+            pellet_log = stderr_buf.getvalue()
+            time_match = re.search(r"Pellet took ([\d.]+)", pellet_log)
+            return float(time_match.group(1)) if time_match else None
+        except Exception as exc:
+            msg = str(exc)
+            if "UnsupportedClassVersionError" in msg:
+                raise RuntimeError(
+                    f"Java version too old for Pellet. Requires Java 17+. Actual error: {msg}"
+                ) from exc
+            if attempt == 0 and ("bad parameter" in msg or "misuse" in msg or "locked" in msg):
+                time.sleep(0.5)
+                continue
+            raise RuntimeError(f"Pellet error: {exc}") from exc
+        finally:
+            ThingMeta.__setattr__ = orig_setattr
+            _owl_reasoning._apply_reasoning_results = orig_apply_reasoning
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

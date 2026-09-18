@@ -774,6 +774,21 @@ def clear_cache_endpoint():
     return {"cleared": True, "message": "Reasoning snapshot cache cleared."}
 
 
+# ── POST /reload ──────────────────────────────────────────────────────────────
+@app.post("/reload", summary="Reload ontology and rerun Pellet")
+def reload_service_endpoint():
+    rdf_path = os.environ.get("ONTOLOGY_PATH", "")
+    state.set_loading("Restarting reasoning engine...")
+    thread = threading.Thread(
+        target=load_and_reason,
+        args=(rdf_path,),
+        daemon=True,
+        name="pellet-reasoner-retry",
+    )
+    thread.start()
+    return {"status": "reloading", "message": "Ontology reload triggered."}
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 #  Dev entrypoint
 # ═══════════════════════════════════════════════════════════════════════════════

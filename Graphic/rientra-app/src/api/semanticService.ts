@@ -341,3 +341,14 @@ export function updateWorkerJobs(
   );
 }
 
+// ── Reload microservice ───────────────────────────────────────────────────────
+
+/**
+ * Trigger a full background reload and re-reasoning of the ontology.
+ * Useful for recovering from transient Pellet or reasoning engine errors.
+ */
+export function reloadService(): Promise<{ status: string; message: string }> {
+  return apiFetch<{ status: string; message: string }>('/reload', {
+    method: 'POST',
+  });
+}

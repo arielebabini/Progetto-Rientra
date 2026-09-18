@@ -129,9 +129,20 @@ function preparePythonService() {
     try { fs.rmSync(legacyVenv, { recursive: true, force: true }); } catch (e) {}
   }
 
+  // Clean up any stale reasoning_cache and backup files from older runs/installations
+  const staleCacheDir = path.join(serviceDir, 'reasoning_cache');
+  if (fs.existsSync(staleCacheDir)) {
+    try { fs.rmSync(staleCacheDir, { recursive: true, force: true }); } catch (e) {}
+  }
+  const staleBak = path.join(serviceDir, 'Rientra.rdf.bak');
+  if (fs.existsSync(staleBak)) {
+    try { fs.unlinkSync(staleBak); } catch (e) {}
+  }
+
   console.log(`[Python Setup] Syncing python-service to ${serviceDir}`);
   fs.cpSync(srcDir, serviceDir, {
     recursive: true,
+    force: true,
     filter: (src) => {
       const relative = path.relative(srcDir, src);
       if (
@@ -145,12 +156,21 @@ function preparePythonService() {
       ) {
         return false;
       }
-      if (relative === 'Rientra.rdf' && fs.existsSync(path.join(serviceDir, 'Rientra.rdf'))) {
-        return false;
-      }
       return true;
     }
   });
+
+  // Explicitly ensure the bundled Rientra.rdf overwrites any previous version in userData
+  const srcRdf = path.join(srcDir, 'Rientra.rdf');
+  const destRdf = path.join(serviceDir, 'Rientra.rdf');
+  if (fs.existsSync(srcRdf)) {
+    try {
+      fs.copyFileSync(srcRdf, destRdf);
+      console.log('[Python Setup] Fresh Rientra.rdf synced from bundled build resources.');
+    } catch (err) {
+      console.error('[Python Setup] Warning: Failed to force-sync Rientra.rdf:', err);
+    }
+  }
 }
 
 const crypto = require('crypto');

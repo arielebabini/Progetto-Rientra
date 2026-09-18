@@ -4,13 +4,17 @@
    ============================================================ */
 
 /* ── Tab Bar Navigation inside wp-section ── */
+.jp-section {
+  gap: 10px !important;
+}
+
 .jp-tab-bar {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 0 14px 0;
+  padding: 0 0 10px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 16px;
+  margin-bottom: 0;
   flex-shrink: 0;
 }
 
@@ -133,8 +137,8 @@
 .jp-tier-sections {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 12px;
+  gap: 12px;
+  margin-top: 0;
 }
 
 .jp-tier-block {
@@ -150,48 +154,51 @@
 }
 
 .jp-tier-block-header {
-  padding: 7px 14px;
+  padding: 0 14px;
+  height: 28px;
+  min-height: 28px;
   background: #1a2e4a;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
   justify-content: space-between;
   user-select: none;
+  box-sizing: border-box;
 }
 
 .jp-tier-block-title-wrap {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .jp-tier-block-dot {
-  width: 9px;
-  height: 9px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
 }
 
-.jp-tier-block-dot.very-important { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.4); }
-.jp-tier-block-dot.important { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.4); }
-.jp-tier-block-dot.somewhat-important { background: #3b82f6; box-shadow: 0 0 8px rgba(59, 130, 246, 0.4); }
-.jp-tier-block-dot.less-important { background: #94a3b8; box-shadow: 0 0 8px rgba(148, 163, 184, 0.2); }
+.jp-tier-block-dot.very-important { background: #ef4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.4); }
+.jp-tier-block-dot.important { background: #f59e0b; box-shadow: 0 0 6px rgba(245, 158, 11, 0.4); }
+.jp-tier-block-dot.somewhat-important { background: #3b82f6; box-shadow: 0 0 6px rgba(59, 130, 246, 0.4); }
+.jp-tier-block-dot.less-important { background: #94a3b8; box-shadow: 0 0 6px rgba(148, 163, 184, 0.2); }
 
 .jp-tier-block-title {
-  font-size: 0.88rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: #ffffff;
 }
 
 .jp-tier-block-desc {
-  font-size: 0.73rem;
+  font-size: 0.70rem;
   color: rgba(255, 255, 255, 0.45);
 }
 
 .jp-tier-block-badge {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  padding: 2px 9px;
-  border-radius: 12px;
+  padding: 1px 7px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.8);
 }
@@ -327,18 +334,21 @@
 }
 
 .jp-worker-name-text {
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-family: inherit;
 }
 
 .jp-worker-id-text {
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.45);
-  font-family: monospace;
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ── Not Yet Implemented Modal ── */
