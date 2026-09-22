@@ -1,0 +1,72 @@
+# ==============================================================================
+# RIENTRA DSS EXPERIMENTAL BENCHMARK ENVIRONMENT
+# ==============================================================================
+# Date recorded: 2026-09-22
+# Purpose: Exact reproducibility record for RQ1, RQ2, and RQ3 experiments.
+# ==============================================================================
+
+[Core Engines & Compilers]
+Python:           3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]
+Python Executable: /Users/arielebabini/Documents/Anno scolastico 25-26 (3° Uni)/Stage/Progetto-Rientra/Graphic/rientra-app/python-service/.venv/bin/python
+Java Runtime:
+openjdk version "25.0.2" 2026-01-20
+OpenJDK Runtime Environment Homebrew (build 25.0.2)
+OpenJDK 64-Bit Server VM Homebrew (build 25.0.2, mixed mode, sharing)
+
+[Key Semantic & Reasoning Libraries]
+RDFLib:           7.2.1
+Owlready2:        0.46
+Morph-KGC:        2.10.0
+Pellet Reasoner:  2.3.1 (org.mindswap.pellet bundled in owlready2)
+Pellet Jar Path:  /Users/arielebabini/Documents/Anno scolastico 25-26 (3° Uni)/Stage/Progetto-Rientra/Graphic/rientra-app/python-service/.venv/lib/python3.14/site-packages/owlready2/pellet/pellet-2.3.1.jar (Exists: True)
+
+[System & Hardware Architecture]
+Operating System: Darwin 27.0.0 (Darwin Kernel Version 27.0.0: Tue Aug 11 21:22:49 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T6000)
+Platform:         macOS-27.0-arm64-arm-64bit-Mach-O
+Machine / Arch:   arm64 / arm
+
+[Full Python Virtualenv Packages (pip freeze)]
+altgraph==0.17.5
+annotated-doc==0.0.4
+annotated-types==0.7.0
+anyio==4.13.0
+click==8.3.1
+duckdb==1.5.2
+elementpath==4.8.0
+falcon==4.2.0
+fastapi==0.135.3
+h11==0.16.0
+httptools==0.7.1
+idna==3.11
+jsonpath-python==1.0.6
+macholib==1.16.4
+morph_kgc==2.10.0
+numpy==2.4.4
+owlready2==0.46
+packaging==26.3
+pandas==2.3.3
+pillow==12.3.0
+pydantic==2.12.5
+pydantic_core==2.41.5
+pyinstaller==6.22.2
+pyinstaller-hooks-contrib==2026.6
+pyoxigraph==0.3.22
+pyparsing==3.3.2
+python-dateutil==2.9.0.post0
+python-dotenv==1.2.2
+pytz==2026.2
+PyYAML==6.0.3
+rdflib==7.2.1
+ruamel.yaml==0.18.17
+ruamel.yaml.clib==0.2.15
+setuptools==84.0.0
+six==1.17.0
+SQLAlchemy==2.0.49
+starlette==1.0.0
+typing-inspection==0.4.2
+typing_extensions==4.15.0
+tzdata==2026.2
+uvicorn==0.42.0
+uvloop==0.22.1
+watchfiles==1.1.1
+websockets==16.0
