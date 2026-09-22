@@ -1,0 +1,123 @@
+{
+  "experiment": "RQ1",
+  "artifact": "inference_targets.json",
+  "description": "Exhaustive specification of all semantic properties inferred by the Pellet DL reasoner and SWRL rules that are actively consumed by the Rientra Decision Support System (DSS) logic.",
+  "inferred_properties": [
+    {
+      "property_name": "isVeryImportantFor",
+      "uri": "http://www.stiima.cnr.it/JobDescription#isVeryImportantFor",
+      "type": "owl:ObjectProperty",
+      "derivation_source": "SWRL Rule 12",
+      "swrl_rule_logic": "Job(j) ^ Job_Descriptor(jd) ^ concerns(jd, sa) ^ requires(j, jd) ^ hasScore(jd, x) ^ greaterThanOrEqual(x, 75) -> isVeryImportantFor(sa, j)",
+      "domain": "http://www.stiima.cnr.it/SkAb#Skills_and_Abilities",
+      "range": "http://www.stiima.cnr.it/JobList#Job",
+      "dss_role": "High-priority job requirement qualification",
+      "dss_usage": [
+        "get_importance_summary() endpoint: groups O*NET skills and abilities required with score >= 75 for radar and bar chart visualisations.",
+        "SWRL Rules 8 & 9 trigger: infers hasSpecificCriticality with maximum penalty weight (multiplier x 3) when worker has an ICF impairment on this skill."
+      ],
+      "critical_for_decision": true
+    },
+    {
+      "property_name": "isImportantFor",
+      "uri": "http://www.stiima.cnr.it/JobDescription#isImportantFor",
+      "type": "owl:ObjectProperty",
+      "derivation_source": "SWRL Rule 11",
+      "swrl_rule_logic": "Job(j) ^ Job_Descriptor(jd) ^ concerns(jd, sa) ^ requires(j, jd) ^ hasScore(jd, x) ^ greaterThanOrEqual(x, 50) ^ lessThanOrEqual(x, 74) -> isImportantFor(sa, j)",
+      "domain": "http://www.stiima.cnr.it/SkAb#Skills_and_Abilities",
+      "range": "http://www.stiima.cnr.it/JobList#Job",
+      "dss_role": "Significant job requirement qualification",
+      "dss_usage": [
+        "get_importance_summary() endpoint: identifies core competencies (score between 50 and 74).",
+        "SWRL Rules 2 & 3 trigger: infers hasSpecificCriticality with medium penalty weight (multiplier x 2) when worker has an ICF impairment."
+      ],
+      "critical_for_decision": true
+    },
+    {
+      "property_name": "isSomewhatImportantFor",
+      "uri": "http://www.stiima.cnr.it/JobDescription#isSomewhatImportantFor",
+      "type": "owl:ObjectProperty",
+      "derivation_source": "SWRL Rule 10",
+      "swrl_rule_logic": "Job(j) ^ Job_Descriptor(jd) ^ concerns(jd, sa) ^ requires(j, jd) ^ hasScore(jd, x) ^ greaterThanOrEqual(x, 25) ^ lessThanOrEqual(x, 49) -> isSomewhatImportantFor(sa, j)",
+      "domain": "http://www.stiima.cnr.it/SkAb#Skills_and_Abilities",
+      "range": "http://www.stiima.cnr.it/JobList#Job",
+      "dss_role": "Moderate job requirement qualification",
+      "dss_usage": [
+        "get_importance_summary() endpoint: classifies moderate demand skills (score 25-49).",
+        "SWRL Rules 6 & 7 trigger: infers hasSpecificCriticality with base penalty weight (multiplier x 1)."
+      ],
+      "critical_for_decision": true
+    },
+    {
+      "property_name": "isLessImportantFor",
+      "uri": "http://www.stiima.cnr.it/JobDescription#isLessImportantFor",
+      "type": "owl:ObjectProperty",
+      "derivation_source": "SWRL Rule 13",
+      "swrl_rule_logic": "Job(j) ^ Job_Descriptor(jd) ^ concerns(jd, sa) ^ requires(j, jd) ^ hasScore(jd, x) ^ lessThanOrEqual(x, 24) -> isLessImportantFor(sa, j)",
+      "domain": "http://www.stiima.cnr.it/SkAb#Skills_and_Abilities",
+      "range": "http://www.stiima.cnr.it/JobList#Job",
+      "dss_role": "Low job requirement qualification",
+      "dss_usage": [
+        "get_importance_summary() endpoint: tracks minor skills (score <= 24).",
+        "SWRL Rules 4 & 5 trigger: infers low hasSpecificCriticality with base multiplier."
+      ],
+      "critical_for_decision": true
+    },
+    {
+      "property_name": "hasSpecificCriticality",
+      "uri": "http://www.stiima.cnr.it/RientraOnt3#hasSpecificCriticality",
+      "type": "owl:DatatypeProperty",
+      "derivation_source": "SWRL Rules 2, 3, 4, 5, 6, 7, 8, 9",
+      "swrl_rule_logic": "Matches selected worker (isSelected=true) ICF impairments (BFqual / AP1qual) with required job skills through isTranslatedWithICFCode and importance level, computing criticality weight.",
+      "domain": "http://www.stiima.cnr.it/SkAb#Skills_and_Abilities",
+      "range": "http://www.w3.org/2001/XMLSchema#integer",
+      "dss_role": "Direct mismatch / risk quantification score",
+      "dss_usage": [
+        "get_worker_job_criticalities(): identifies individual job skills that cannot be performed safely or effectively.",
+        "AISA% / GCS% calculation: feeds into the mathematical regression model (JS_RED_INTERCEPT=21.0, JS_YELLOW_INTERCEPT=15.5, JS_SLOPE=-0.5) to assign SUITABLE, SUITABLE WITH PRECAUTIONS, or NOT SUITABLE status."
+      ],
+      "critical_for_decision": true
+    },
+    {
+      "property_name": "matchedJob",
+      "uri": "http://www.stiima.cnr.it/RientraOnt3#matchedJob",
+      "type": "owl:ObjectProperty",
+      "derivation_source": "SWRL Rule 1",
+      "swrl_rule_logic": "Person(p) ^ Match(m) ^ isEvaluatedForJob(p, j) -> matchedJob(m, j)",
+      "domain": "http://www.stiima.cnr.it/RientraOnt3#Match",
+      "range": "http://www.stiima.cnr.it/JobList#Job",
+      "dss_role": "Evaluation pairing linking worker and candidate job",
+      "dss_usage": [
+        "Binds candidate job profiles to the Match evaluation context for batch evaluation across all 36 jobs."
+      ],
+      "critical_for_decision": true
+    }
+  ],
+  "inferred_classes_and_subsumption": [
+    {
+      "class_name": "Job Subsumption",
+      "super_class": "http://www.stiima.cnr.it/JobList#Job",
+      "sub_classes": [
+        "http://www.stiima.cnr.it/JobList#Construction_laborers",
+        "http://www.stiima.cnr.it/JobList#Travel_guides",
+        "http://www.stiima.cnr.it/JobList#Cabinet_makers_and_bench_carpenters",
+        "http://www.stiima.cnr.it/JobList#File_clerks",
+        "http://www.stiima.cnr.it/JobList#Word_Processors_and_Typists",
+        "http://www.stiima.cnr.it/JobList#Gem_and_diamond_workers",
+        "http://www.stiima.cnr.it/JobList#Receptionist_and_information_clerks"
+      ],
+      "dss_role": "Allows all 36 jobs to be queried uniformly via ?job a JobList:Job in SPARQL, regardless of specialized sub-classification."
+    },
+    {
+      "class_name": "Health Condition Subsumption",
+      "super_class": "http://www.stiima.cnr.it/RientraHC#Health_Condition",
+      "sub_classes": [
+        "http://www.stiima.cnr.it/RientraOnt3Merged#Hand_Conditions",
+        "http://www.stiima.cnr.it/RientraOnt3Merged#Hearing_Loss",
+        "http://www.stiima.cnr.it/RientraOnt3Merged#Low_Back_Pain",
+        "http://www.stiima.cnr.it/RientraOnt3Merged#Muskoloskeletal_Conditions_for_Post_Acute_Care"
+      ],
+      "dss_role": "Allows disease-specific conditions to trigger SWRL rules requiring Health_Condition(hc) in their antecedent."
+    }
+  ]
+}

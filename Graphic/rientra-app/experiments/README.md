@@ -10,19 +10,23 @@ This directory contains the experimental setup, benchmark datasets, execution sc
 experiments/
 ├── README.md               # Overview and experimental protocol
 ├── base/                   # Baseline artifacts (frozen ontology & environment specs)
-│   ├── Rientra_base.rdf    # Master frozen baseline ontology (32,962 triples)
+│   ├── Rientra_base.rdf    # Master frozen baseline ontology (30,898 triples)
 │   └── environment.txt     # Exact versions of Python, Java, RDFLib, Owlready2, Morph-KGC, Pellet
 ├── rq1/                    # RQ1: Validation experiment artifacts & scripts
-├── rq2/                    # RQ2: Validation experiment artifacts & scripts
-├── rq3/                    # RQ3: Validation experiment artifacts & scripts
-└── results/                # Aggregated outputs, logs, comparison matrices, and visualisations
+│   ├── README.md           # RQ1 protocol, provenance note, and benchmark details
+│   ├── reference_source.rdf             # Stable copy containing reference workers
+│   ├── Rientra_base_no_reference.rdf    # Stripped base without reference workers (28,489 triples)
+│   └── reference_workers.sql            # Ground-truth SQL dataset for pipeline import
+├── rq2/                    # RQ2: Scalability and runtime performance benchmarks
+├── rq3/                    # RQ3: Incremental mutation and consistency preservation
+└── results/                # Aggregated outputs, comparison matrices, and visualisations
 ```
 
 ---
 
 ## Research Questions Overview
 
-- **RQ1**: Evaluation of reasoning accuracy and SWRL-based task suitability inference under health conditions.
+- **RQ1**: Evaluation of pipeline materialisation fidelity and SWRL task suitability reasoning accuracy compared against an independent ground truth.
 - **RQ2**: Computational scalability and execution time of Pellet reasoning and R2RML materialisation across scaling instance sizes.
 - **RQ3**: Real-time mutation consistency and consistency preservation during incremental worker and condition updates.
 
@@ -30,13 +34,21 @@ experiments/
 
 ## Baseline Specification (Step 0.1)
 
-- **Source File**: `python-service/Rientra.rdf`
+- **Source File**: `python-service/Rientra_base.rdf`
 - **Baseline Copy**: `experiments/base/Rientra_base.rdf`
-- **MD5 Hash**: `9dd6a1c268ff457e2cf544a5252f3a8c`
-- **Triples**: `32,962`
-- **Entities**: 29 Job instances, 8 Person instances (5 R2RML materialised workers + 3 benchmark workers: Franca Neri, Paolo Bianchi, Gino Rossi) with full ICF health conditions, descriptors, and SWRL rules.
+- **MD5 Hash**: `cc5ec8b2021b07e8643c22cbcfd8959c`
+- **Triples**: `30,898`
+- **Entities**: 36 Job individuals (29 direct `JobList#Job` + 7 specialized subclasses), 4 reference Person individuals (*Franca Neri*, *Marco Rossi*, *Paolo Bianchi*, *Sandra Verdi*) with full ICF health conditions, descriptors, and SWRL rules.
 
-> **Isolation Guarantee**: All experiments must operate on copies or isolated graphs derived from `experiments/base/Rientra_base.rdf`. Under no circumstances should experimental test runners modify `python-service/Rientra.rdf` directly.
+> **Isolation Guarantee**: All experiments must operate on copies or isolated graphs derived from `experiments/base/Rientra_base.rdf`. Under no circumstances should experimental test runners modify `python-service/` runtime files directly.
+
+---
+
+## Provenance of Reference Workers (RQ1 — Step 1.1)
+
+> [!NOTE]
+> **Independent Benchmark Confirmation**: The four reference workers (`FrancaNeri`, `MarcoRossi`, `PaoloBianchi`, `SandraVerdi`) and their health condition profiles originate from the STIIMA-CNR domain ontology specification. They were authored manually in Protégé prior to the introduction of the automated Morph-KGC / R2RML ETL pipeline. 
+> Because they are completely independent of the import pipeline under test, they provide an unbiased ground-truth standard for validating both graph materialisation and reasoning accuracy in RQ1.
 
 ---
 
