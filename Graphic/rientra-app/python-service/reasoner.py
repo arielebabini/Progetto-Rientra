@@ -85,6 +85,9 @@ try:
     owlready2.triplelite.Graph._abbreviate = _safe_abbreviate
     owlready2.triplelite.Graph.restore_iri = _safe_restore_iri
 
+    import owlready2.reasoning as _owl_reasoning
+    _owl_reasoning.JAVA_MEMORY = int(os.environ.get("PELLET_JAVA_MEMORY", "4096"))
+
 except ImportError as exc:
     raise ImportError(
         "owlready2 is not installed. Run: pip install owlready2\n"

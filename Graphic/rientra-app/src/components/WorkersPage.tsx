@@ -231,8 +231,7 @@ export default function WorkersPage({ onNavigateHome, initialNav = 'workers' }: 
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed)) {
-          const ids = parsed.map((id: string) => (id === 'GinoRossi' ? '614925' : id));
-          return new Set(ids);
+          return new Set(parsed);
         }
       }
       return new Set();
