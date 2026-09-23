@@ -27,14 +27,19 @@ from pathlib import Path
 import rdflib
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = SCRIPT_DIR.parent.parent
-RESULTS_DIR = SCRIPT_DIR.parent / "results"
+RQ1_DIR = SCRIPT_DIR.parent
+PROJECT_ROOT = RQ1_DIR.parent.parent
+RESULTS_DIR = RQ1_DIR.parent / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-REF_RDF = SCRIPT_DIR / "reference_source.rdf"
-ETL_RDF = SCRIPT_DIR / "Rientra_etl.rdf"
+ONTOLOGIES_DIR = RQ1_DIR / "ontologies"
+LOCAL_RESULTS_DIR = RQ1_DIR / "results"
+LOCAL_RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+REF_RDF = ONTOLOGIES_DIR / "reference_source.rdf"
+ETL_RDF = ONTOLOGIES_DIR / "Rientra_etl.rdf"
 CSV_OUT = RESULTS_DIR / "rq1_asserted_results.csv"
-CSV_LOCAL = SCRIPT_DIR / "rq1_asserted_results.csv"
+CSV_LOCAL = LOCAL_RESULTS_DIR / "rq1_asserted_results.csv"
 
 # Ontology Predicates
 PERSON = rdflib.URIRef("http://www.stiima.cnr.it/FOAF-excerpt#Person")

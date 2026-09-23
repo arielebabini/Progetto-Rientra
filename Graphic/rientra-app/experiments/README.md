@@ -14,9 +14,11 @@ experiments/
 │   └── environment.txt     # Exact versions of Python, Java, RDFLib, Owlready2, Morph-KGC, Pellet
 ├── rq1/                    # RQ1: Validation experiment artifacts & scripts
 │   ├── README.md           # RQ1 protocol, provenance note, and benchmark details
-│   ├── reference_source.rdf             # Stable copy containing reference workers
-│   ├── Rientra_base_no_reference.rdf    # Stripped base without reference workers (28,489 triples)
-│   └── reference_workers.sql            # Ground-truth SQL dataset for pipeline import
+│   ├── ontologies/         # Baseline, reference, materialised, and reasoned RDF models
+│   ├── data/               # Reference relational SQL dataset and targets JSON
+│   ├── results/            # Local comparison results (CSV)
+│   ├── scripts/            # Modular evaluation and comparison scripts
+│   └── run_all_rq1.py      # Master pipeline orchestrator (One-Click runner)
 ├── rq2/                    # RQ2: Scalability and runtime performance benchmarks
 ├── rq3/                    # RQ3: Incremental mutation and consistency preservation
 └── results/                # Aggregated outputs, comparison matrices, and visualisations

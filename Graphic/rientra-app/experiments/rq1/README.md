@@ -20,33 +20,77 @@ The four reference workers:
 
 ---
 
-## Artifacts in this Directory
+## Directory Structure & Artifacts
 
-| File | Description | Triples / Rows | Status |
+The experiment directory is organized into modular subdirectories:
+
+```text
+experiments/rq1/
+├── ontologies/                 # Ontologies (Reference, Clean Base, ETL, Reasoned)
+│   ├── reference_source.rdf
+│   ├── Rientra_base_no_reference.rdf
+│   ├── Rientra_etl.rdf
+│   ├── reference_reasoned.rdf
+│   └── etl_reasoned.rdf
+├── data/                       # Ground-truth relational data and evaluation targets
+│   ├── reference_workers.sql
+│   └── inference_targets.json
+├── results/                    # Generated experimental metrics and CSV reports
+│   ├── rq1_asserted_results.csv
+│   ├── rq1_inference_results.csv
+│   └── rq1_dss_results.csv
+├── scripts/                    # Individual modular execution scripts
+│   ├── run_rq1_etl.py          # Step 1.5: Automated pipeline execution
+│   ├── compare_asserted.py     # Step 1.6: Asserted triples comparison
+│   ├── run_rq1_reasoning.py    # Step 1.8: Isolated Pellet reasoning
+│   ├── compare_inferences.py   # Step 1.9: Inferred properties evaluation
+│   └── compare_dss.py          # Step 1.10: DSS endpoints & decision engine comparison
+├── run_all_rq1.py              # Master pipeline orchestrator (One-Click runner)
+└── README.md                   # This documentation
+```
+
+### Artifact Details
+
+| Subdirectory / File | Description | Triples / Rows | Status |
 | :--- | :--- | :--- | :--- |
-| [`reference_source.rdf`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq1/reference_source.rdf) | Stable reference ontology containing the 4 reference workers | 30,898 triples | Immutable ground truth |
-| [`Rientra_base_no_reference.rdf`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq1/Rientra_base_no_reference.rdf) | Clean base ontology with reference workers and descriptors removed | 28,489 triples (0 worker triples) | Clean target base |
-| [`reference_workers.sql`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq1/reference_workers.sql) | Relational SQL dataset describing the exact same 4 workers, ICF codes, qualifiers, and jobs | 4 persons, 443 ICF items, 144 job evals | Ground-truth input |
-| [`run_rq1_etl.py`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq1/run_rq1_etl.py) | Execution script for Step 1.5 (invokes Morph-KGC and generates `Rientra_etl.rdf`) | Python script | Executed successfully |
-| [`Rientra_etl.rdf`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq1/Rientra_etl.rdf) | Output ontology after automated materialisation | 30,900 triples | Validated |
-| [`compare_asserted.py`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq1/compare_asserted.py) | Evaluation script comparing asserted triples between Ref and ETL | Python script | P=1.000, R=1.000, F1=1.000 |
-| [`rq1_asserted_results.csv`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq1/rq1_asserted_results.csv) | Detailed entity-by-entity comparison metrics (Ref vs ETL) | CSV report | 100% fidelity |
-| [`inference_targets.json`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq1/inference_targets.json) | Specification of all target properties used by the DSS decision engine | JSON specification | Verified |
-| [`run_rq1_reasoning.py`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq1/run_rq1_reasoning.py) | Execution script running Pellet in isolated environments | Python script | Executed successfully |
-| [`reference_reasoned.rdf`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq1/reference_reasoned.rdf) | Reasoned reference ontology | 2.8 MB | Consistent: True |
-| [`etl_reasoned.rdf`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq1/etl_reasoned.rdf) | Reasoned ETL ontology | 2.8 MB | Consistent: True |
+| `ontologies/reference_source.rdf` | Stable reference ontology containing the 4 reference workers | 30,898 triples | Immutable ground truth |
+| `ontologies/Rientra_base_no_reference.rdf` | Clean base ontology with reference workers and descriptors removed | 28,489 triples (0 worker triples) | Clean target base |
+| `ontologies/Rientra_etl.rdf` | Output ontology after automated materialisation | 30,900 triples | Validated (100% P/R/F1) |
+| `ontologies/reference_reasoned.rdf` | Reasoned reference ontology (Pellet + SWRL) | 30,904 triples | Consistent: True |
+| `ontologies/etl_reasoned.rdf` | Reasoned ETL ontology (Pellet + SWRL) | 30,906 triples | Consistent: True |
+| `data/reference_workers.sql` | Relational SQL dataset describing the exact same 4 workers, ICF codes, qualifiers, and jobs | 4 persons, 443 ICF items, 144 job evals | Ground-truth input |
+| `data/inference_targets.json` | Specification of all target properties used by the DSS decision engine | 6 SWRL properties + taxonomies | Verified |
+| `results/rq1_asserted_results.csv` | Entity-by-entity comparison metrics (Ref vs ETL asserted) | 4 workers evaluated | Precision=1.0, Recall=1.0, F1=1.0 |
+| `results/rq1_inference_results.csv` | Target inferred properties agreement | 3,144 inferred triples | Agreement = 100.00% |
+| `results/rq1_dss_results.csv` | DSS endpoints & decision engine comparison | 144 pairs (Worker × Job) | Max error = 0.0000000000 |
 
 ---
 
 ## Experimental Protocol & Commands
 
+### 1. One-Click Master Pipeline Execution
+To execute all steps sequentially with a full summary report:
+```bash
+./python-service/.venv/bin/python experiments/rq1/run_all_rq1.py
+```
+*(Optionally use `--skip-reasoning` if reasoned models are already cached, or `--step <step_id>` to run a single step).*
+
+### 2. Individual Step Execution
+Each step can also be run independently from the `scripts/` directory:
+
 ```bash
 # Step 1.5: Execute Automated ETL Pipeline
-./python-service/.venv/bin/python experiments/rq1/run_rq1_etl.py
+./python-service/.venv/bin/python experiments/rq1/scripts/run_rq1_etl.py
 
 # Step 1.6: Compare Asserted Triples (Precision, Recall, F1)
-./python-service/.venv/bin/python experiments/rq1/compare_asserted.py
+./python-service/.venv/bin/python experiments/rq1/scripts/compare_asserted.py
 
 # Step 1.8: Run Pellet Reasoner in Isolation
-./python-service/.venv/bin/python experiments/rq1/run_rq1_reasoning.py
+./python-service/.venv/bin/python experiments/rq1/scripts/run_rq1_reasoning.py
+
+# Step 1.9: Compare Inferred Properties
+./python-service/.venv/bin/python experiments/rq1/scripts/compare_inferences.py
+
+# Step 1.10: Compare DSS Endpoints & Decision Functions
+./python-service/.venv/bin/python experiments/rq1/scripts/compare_dss.py
 ```

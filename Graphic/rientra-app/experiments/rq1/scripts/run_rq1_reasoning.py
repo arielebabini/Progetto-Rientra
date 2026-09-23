@@ -31,13 +31,16 @@ from pathlib import Path
 
 # Paths
 SCRIPT_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = SCRIPT_DIR.parent.parent
+RQ1_DIR = SCRIPT_DIR.parent
+PROJECT_ROOT = RQ1_DIR.parent.parent
 PYTHON_SERVICE_DIR = PROJECT_ROOT / "python-service"
 
-REF_SOURCE = SCRIPT_DIR / "reference_source.rdf"
-ETL_SOURCE = SCRIPT_DIR / "Rientra_etl.rdf"
-REF_REASONED = SCRIPT_DIR / "reference_reasoned.rdf"
-ETL_REASONED = SCRIPT_DIR / "etl_reasoned.rdf"
+ONTOLOGIES_DIR = RQ1_DIR / "ontologies"
+
+REF_SOURCE = ONTOLOGIES_DIR / "reference_source.rdf"
+ETL_SOURCE = ONTOLOGIES_DIR / "Rientra_etl.rdf"
+REF_REASONED = ONTOLOGIES_DIR / "reference_reasoned.rdf"
+ETL_REASONED = ONTOLOGIES_DIR / "etl_reasoned.rdf"
 
 if str(PYTHON_SERVICE_DIR) not in sys.path:
     sys.path.insert(0, str(PYTHON_SERVICE_DIR))
