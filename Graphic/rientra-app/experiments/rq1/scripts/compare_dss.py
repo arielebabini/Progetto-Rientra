@@ -28,6 +28,7 @@ Output:
 import csv
 import sys
 from pathlib import Path
+from typing import Any, Iterable, cast
 import rdflib
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -68,15 +69,17 @@ def extract_dss_matches(g: rdflib.Graph) -> dict:
             OPTIONAL {{ ?des <{reasoner.IRI_AP1QUAL}> ?ap1q }}
         }}
     """
-    rows = list(g.query(sparql_query))
+    query_res = cast(Iterable[Any], g.query(sparql_query))
     agg = {}
-    for person, job, skab, score_raw, bfq_raw, ap1q_raw in rows:
+    for row in query_res:
+        person, job, skab = row[0], row[1], row[2]
+        score_raw, bfq_raw, ap1q_raw = row[3], row[4], row[5]
         p_id = str(person).split("#")[-1]
         j_id = str(job).split("#")[-1]
         s_id = str(skab).split("#")[-1]
-        score = int(score_raw) if score_raw is not None else 0
-        bfq   = int(bfq_raw) if bfq_raw is not None else 0
-        ap1q  = int(ap1q_raw) if ap1q_raw is not None else 0
+        score = int(str(score_raw)) if score_raw is not None else 0
+        bfq   = int(str(bfq_raw)) if bfq_raw is not None else 0
+        ap1q  = int(str(ap1q_raw)) if ap1q_raw is not None else 0
         qual  = max(bfq, ap1q)
         key = (p_id, j_id)
         if key not in agg:
@@ -123,13 +126,14 @@ def extract_health_conditions(g: rdflib.Graph) -> dict:
             OPTIONAL {{ ?des <{reasoner.IRI_AP1QUAL}> ?ap1q }}
         }}
     """
-    rows = list(g.query(sparql_query))
+    query_res = cast(Iterable[Any], g.query(sparql_query))
     res = {}
-    for person, icf, bfq, ap1q in rows:
+    for row in query_res:
+        person, icf, bfq, ap1q = row[0], row[1], row[2], row[3]
         p_id = str(person).split("#")[-1]
         c_id = str(icf).split("#")[-1]
-        bf = int(bfq) if bfq is not None else 0
-        ap1 = int(ap1q) if ap1q is not None else 0
+        bf = int(str(bfq)) if bfq is not None else 0
+        ap1 = int(str(ap1q)) if ap1q is not None else 0
         qual = max(bf, ap1)
         if p_id not in res:
             res[p_id] = {}
@@ -149,8 +153,8 @@ def extract_job_importance(g: rdflib.Graph) -> dict:
                 ?jde  <{reasoner.IRI_HAS_SCORE}> ?score .
             }}
         """
-        rows = list(g.query(query))
-        res[label] = {(str(j).split("#")[-1], str(s).split("#")[-1], int(sc)) for j, s, sc in rows}
+        query_res = cast(Iterable[Any], g.query(query))
+        res[label] = {(str(row[0]).split("#")[-1], str(row[1]).split("#")[-1], int(str(row[2]))) for row in query_res}
     return res
 
 
@@ -222,20 +226,25 @@ def main() -> None:
         if detail_match:
             total_detail_matches += 1
 
+        outcome_agreement = suit_match and detail_match and (gcs_diff <= TOLERANCE) and (aisa_diff <= TOLERANCE)
+
         rows.append({
             "worker_id": worker_id,
             "job_id": job_id,
             "ref_gcs_pct": f"{m_ref['gcs_pct']:.4f}",
             "etl_gcs_pct": f"{m_etl['gcs_pct']:.4f}",
+            "abs_error_gcs": f"{gcs_diff:.10f}",
             "gcs_diff": f"{gcs_diff:.10f}",
             "ref_aisa_pct": f"{m_ref['aisa_pct']:.4f}",
             "etl_aisa_pct": f"{m_etl['aisa_pct']:.4f}",
+            "abs_error_aisa": f"{aisa_diff:.10f}",
             "aisa_diff": f"{aisa_diff:.10f}",
             "ref_suitability": m_ref["suitability"],
             "etl_suitability": m_etl["suitability"],
             "suitability_match": suit_match,
             "skills_evaluated_count": m_ref["n_total"],
             "skill_criticalities_match": detail_match,
+            "dss_outcome_agreement": outcome_agreement,
             "within_tolerance": (gcs_diff <= TOLERANCE and aisa_diff <= TOLERANCE),
         })
 

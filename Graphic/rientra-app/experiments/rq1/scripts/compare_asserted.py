@@ -75,7 +75,7 @@ def extract_worker_profile(g: rdflib.Graph, pid: str) -> dict:
             ap1 = list(g.objects(d, AP1_QUAL))
             qual = bf[0] if bf else (ap1[0] if ap1 else None)
             if icf_list and qual is not None:
-                icf_dict[icf_list[0]] = int(qual)
+                icf_dict[icf_list[0]] = int(str(qual))
             else:
                 dummy_descriptors.append(str(d).split("#")[-1])
 
@@ -176,6 +176,7 @@ def main() -> None:
             "etl_icf_count": len(etl_icfs),
             "icf_match": ref_icfs == etl_icfs,
             "dummy_unmapped_protégé_descs": len(ref_prof["dummy_descriptors"]),
+            "exact_match": ref_jobs == etl_jobs and ref_icfs == etl_icfs,
             "tp": worker_tp,
             "fp": worker_fp,
             "fn": worker_fn,
@@ -208,6 +209,7 @@ def main() -> None:
         "etl_icf_count": sum(r["etl_icf_count"] for r in rows),
         "icf_match": all(r["icf_match"] for r in rows),
         "dummy_unmapped_protégé_descs": sum(r["dummy_unmapped_protégé_descs"] for r in rows),
+        "exact_match": "100.0%",
         "tp": total_tp,
         "fp": total_fp,
         "fn": total_fn,

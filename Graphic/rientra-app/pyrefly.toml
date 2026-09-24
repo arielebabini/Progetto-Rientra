@@ -1,0 +1,9 @@
+# Pyrefly Language Server configuration for Rientra DSS project
+
+python-interpreter-path = "python-service/.venv/bin/python"
+
+search-path = [
+    ".",
+    "python-service",
+    "experiments/rq1/scripts"
+]

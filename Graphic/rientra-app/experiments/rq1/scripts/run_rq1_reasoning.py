@@ -61,7 +61,7 @@ def run_isolated_pellet(ontology_file: Path, output_file: Path, label: str) -> d
     world = World()
 
     # Apply 4GB memory to Pellet JVM
-    _owl_reasoning.JAVA_MEMORY = int(os.environ.get("PELLET_JAVA_MEMORY", "4096"))
+    setattr(_owl_reasoning, "JAVA_MEMORY", int(os.environ.get("PELLET_JAVA_MEMORY", "4096")))
 
     # Production hardening: handle ICF inheritance cycles and None entities
     ThingMeta = type(Thing)
@@ -78,14 +78,14 @@ def run_isolated_pellet(ontology_file: Path, output_file: Path, label: str) -> d
         else:
             orig_setattr(self, name, value)
 
-    def safe_apply_reasoning_results(w, ontology, debug, new_parents, new_equivs, entity_2_type):
+    def safe_apply_reasoning_results(world, ontology, debug, new_parents, new_equivs, entity_2_type):
         safe_parents = {k: [p for p in v if p is not None] for k, v in new_parents.items() if k is not None}
         safe_equivs  = {k: [e for e in v if e is not None] for k, v in new_equivs.items() if k is not None}
         safe_entity_2_type = {k: v for k, v in entity_2_type.items() if k is not None}
-        return orig_apply_reasoning(w, ontology, debug, safe_parents, safe_equivs, safe_entity_2_type)
+        return orig_apply_reasoning(world, ontology, debug, safe_parents, safe_equivs, safe_entity_2_type)
 
     ThingMeta.__setattr__ = patched_setattr  # type: ignore[assignment]
-    _owl_reasoning._apply_reasoning_results = safe_apply_reasoning_results
+    setattr(_owl_reasoning, "_apply_reasoning_results", safe_apply_reasoning_results)
 
     start_time = time.perf_counter()
     pellet_reported_time = None
