@@ -64,3 +64,14 @@ Recorded in [`experiments/base/environment.txt`](file:///Users/arielebabini/Docu
 - **Morph-KGC**: `2.10.0`
 - **Pellet Reasoner**: `2.3.1` (`pellet-2.3.1.jar`)
 - **System**: macOS Darwin (arm64, Apple Silicon)
+
+---
+
+## Scalability Benchmarks & Bottleneck Declaration (RQ2 — Step 2.5)
+
+Detailed experimental protocols, metrics, and documentation are provided in [`experiments/rq2/README.md`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq2/README.md).
+
+- **Maximum Tested Dimension (ETL Pipeline)**: **$N = 100$ workers** (91,174 triples materialised in 2.84s).
+- **Exact Maximum Computable Dimension (Full DL Pipeline)**: **$N_{max} = 26$ workers** ($30$ total in graph, $t_{total} = 63.05$s, $t_{pellet} = 54.45$s).
+- **Exact Saturation Boundary**: **$N_{fail} = 27$ workers** ($31$ total in graph, 47,152 triples), where Pellet's RETE join evaluation exhausts 10 GB of JVM heap triggering `java.lang.OutOfMemoryError: Java heap space`. In contrast, the Morph-KGC ETL pipeline scales strictly linearly $\mathcal{O}(N)$ up to 100 workers.
+
