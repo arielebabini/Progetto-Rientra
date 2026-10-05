@@ -1,0 +1,6 @@
+query_id,query_name,expected_rows,actual_rows,matched_rows,precision,recall,status
+q1,Diagnosed Occupational Diseases per Worker,8,8,8,1.0,1.0,PASS
+q2,Workers with Musculoskeletal Disorders,6,6,6,1.0,1.0,PASS
+q3,Severe or Complete Impairments (qualifier >= 3),24,24,24,1.0,1.0,PASS
+q4,Auditory & Hearing Impairments (H83.3),4,4,4,1.0,1.0,PASS
+q5,Impairment Count & Average Qualifier per Worker,3,3,3,1.0,1.0,PASS

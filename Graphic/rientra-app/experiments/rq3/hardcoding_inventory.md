@@ -119,4 +119,4 @@ All elements in `importer.py` have been catalogued and classified:
 - **Adapter Elements**: 12 components (~45% of codebase).
 - **Configuration Elements**: 5 components (~10% of codebase).
 
-This completes **Step 3.1**. The codebase is now prepared for **Step 3.2: Refactoring of `importer.py` into a modular architecture** with an abstract `BaseDomainAdapter` and a dedicated `RientraAdapter`.
+This completes **Step 3.1**.

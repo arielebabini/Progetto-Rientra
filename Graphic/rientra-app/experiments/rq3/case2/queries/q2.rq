@@ -1,0 +1,13 @@
+PREFIX occ: <http://www.semanticweb.org/ontologies/occupational-disease#>
+SELECT DISTINCT ?firstName ?surname ?diseaseName
+WHERE {
+    ?worker a occ:Worker ;
+            occ:firstName ?firstName ;
+            occ:surname ?surname ;
+            occ:hasDiagnosis ?diag .
+    ?diag occ:diagnosedDisease ?dis .
+    ?dis occ:affectedSystem ?syst ;
+         occ:diseaseName ?diseaseName .
+    FILTER(STR(?syst) = "Musculoskeletal")
+}
+ORDER BY ?surname ?diseaseName

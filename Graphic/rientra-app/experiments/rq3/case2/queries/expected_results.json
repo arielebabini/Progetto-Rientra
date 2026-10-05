@@ -1,0 +1,264 @@
+{
+  "q1": {
+    "count": 8,
+    "rows": [
+      {
+        "firstName": "Pina",
+        "surname": "Fantozzi",
+        "diseaseName": "Borsite cronica",
+        "icd10": "M70.4"
+      },
+      {
+        "firstName": "Pina",
+        "surname": "Fantozzi",
+        "diseaseName": "Tendinopatia degenerativa quadricipite",
+        "icd10": "M76.8"
+      },
+      {
+        "firstName": "Felice",
+        "surname": "Ionio",
+        "diseaseName": "Borsite cronica",
+        "icd10": "M70.4"
+      },
+      {
+        "firstName": "Felice",
+        "surname": "Ionio",
+        "diseaseName": "Osteoartropatie dei cassoni/palombari",
+        "icd10": "M90.3"
+      },
+      {
+        "firstName": "Gianfranco",
+        "surname": "Magalli",
+        "diseaseName": "Ipoacusia da rumore",
+        "icd10": "H83.3"
+      },
+      {
+        "firstName": "Gianfranco",
+        "surname": "Magalli",
+        "diseaseName": "Broncopneumopatia cronica ostruttiva",
+        "icd10": "J68.4"
+      },
+      {
+        "firstName": "Gianfranco",
+        "surname": "Magalli",
+        "diseaseName": "Ernia discale del tratto lombare",
+        "icd10": "M51.2"
+      },
+      {
+        "firstName": "Gianfranco",
+        "surname": "Magalli",
+        "diseaseName": "Borsite cronica",
+        "icd10": "M70.4"
+      }
+    ]
+  },
+  "q2": {
+    "count": 6,
+    "rows": [
+      {
+        "firstName": "Pina",
+        "surname": "Fantozzi",
+        "diseaseName": "Borsite cronica"
+      },
+      {
+        "firstName": "Pina",
+        "surname": "Fantozzi",
+        "diseaseName": "Tendinopatia degenerativa quadricipite"
+      },
+      {
+        "firstName": "Felice",
+        "surname": "Ionio",
+        "diseaseName": "Borsite cronica"
+      },
+      {
+        "firstName": "Felice",
+        "surname": "Ionio",
+        "diseaseName": "Osteoartropatie dei cassoni/palombari"
+      },
+      {
+        "firstName": "Gianfranco",
+        "surname": "Magalli",
+        "diseaseName": "Borsite cronica"
+      },
+      {
+        "firstName": "Gianfranco",
+        "surname": "Magalli",
+        "diseaseName": "Ernia discale del tratto lombare"
+      }
+    ]
+  },
+  "q3": {
+    "count": 24,
+    "rows": [
+      {
+        "surname": "Fantozzi",
+        "icfCode": "b28015",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Fantozzi",
+        "icfCode": "b710",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Fantozzi",
+        "icfCode": "b715",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Fantozzi",
+        "icfCode": "b730",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Fantozzi",
+        "icfCode": "d410",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Fantozzi",
+        "icfCode": "d4105",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Fantozzi",
+        "icfCode": "d430",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Fantozzi",
+        "icfCode": "d446",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Ionio",
+        "icfCode": "b710",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Ionio",
+        "icfCode": "b730",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Ionio",
+        "icfCode": "b740",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Ionio",
+        "icfCode": "b780",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Ionio",
+        "icfCode": "b7802",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Ionio",
+        "icfCode": "d430",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Magalli",
+        "icfCode": "b230",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Magalli",
+        "icfCode": "b240",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Magalli",
+        "icfCode": "b440",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Magalli",
+        "icfCode": "b455",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Magalli",
+        "icfCode": "b4550",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Magalli",
+        "icfCode": "d310",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Magalli",
+        "icfCode": "d350",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Magalli",
+        "icfCode": "d430",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Magalli",
+        "icfCode": "s43010",
+        "qualifier": "3"
+      },
+      {
+        "surname": "Magalli",
+        "icfCode": "s43011",
+        "qualifier": "3"
+      }
+    ]
+  },
+  "q4": {
+    "count": 4,
+    "rows": [
+      {
+        "firstName": "Gianfranco",
+        "surname": "Magalli",
+        "icfCode": "b230",
+        "qualifier": "3"
+      },
+      {
+        "firstName": "Gianfranco",
+        "surname": "Magalli",
+        "icfCode": "b240",
+        "qualifier": "3"
+      },
+      {
+        "firstName": "Gianfranco",
+        "surname": "Magalli",
+        "icfCode": "d310",
+        "qualifier": "3"
+      },
+      {
+        "firstName": "Gianfranco",
+        "surname": "Magalli",
+        "icfCode": "d350",
+        "qualifier": "3"
+      }
+    ]
+  },
+  "q5": {
+    "count": 3,
+    "rows": [
+      {
+        "surname": "Fantozzi",
+        "totalImpairments": "12",
+        "avgQualifier": "2.67"
+      },
+      {
+        "surname": "Ionio",
+        "totalImpairments": "11",
+        "avgQualifier": "2.55"
+      },
+      {
+        "surname": "Magalli",
+        "totalImpairments": "19",
+        "avgQualifier": "2.53"
+      }
+    ]
+  }
+}

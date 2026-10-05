@@ -1,0 +1,419 @@
+@prefix occ: <http://www.semanticweb.org/ontologies/occupational-disease#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://www.semanticweb.org/ontologies/occupational-disease> a owl:Ontology .
+
+occ:W_Fantozzi a occ:Worker,
+        owl:NamedIndividual ;
+    occ:birthday "1985-03-15"^^xsd:date ;
+    occ:firstName "Pina"^^xsd:string ;
+    occ:hasDiagnosis occ:DIAG_07,
+        occ:DIAG_08 ;
+    occ:surname "Fantozzi"^^xsd:string .
+
+occ:W_Ionio a occ:Worker,
+        owl:NamedIndividual ;
+    occ:birthday "1991-05-14"^^xsd:date ;
+    occ:firstName "Felice"^^xsd:string ;
+    occ:hasDiagnosis occ:DIAG_05,
+        occ:DIAG_06 ;
+    occ:surname "Ionio"^^xsd:string .
+
+occ:W_Magalli a occ:Worker,
+        owl:NamedIndividual ;
+    occ:birthday "1978-09-29"^^xsd:date ;
+    occ:firstName "Gianfranco"^^xsd:string ;
+    occ:hasDiagnosis occ:DIAG_01,
+        occ:DIAG_02,
+        occ:DIAG_03,
+        occ:DIAG_04 ;
+    occ:surname "Magalli"^^xsd:string .
+
+occ:affectedSystem a owl:DatatypeProperty ;
+    rdfs:domain occ:OccupationalDisease ;
+    rdfs:range xsd:string .
+
+occ:birthday a owl:DatatypeProperty ;
+    rdfs:domain occ:Worker ;
+    rdfs:range xsd:date .
+
+occ:diagnosedDisease a owl:ObjectProperty ;
+    rdfs:domain occ:Diagnosis ;
+    rdfs:range occ:OccupationalDisease .
+
+occ:diseaseName a owl:DatatypeProperty ;
+    rdfs:domain occ:OccupationalDisease ;
+    rdfs:range xsd:string .
+
+occ:firstName a owl:DatatypeProperty ;
+    rdfs:domain occ:Worker ;
+    rdfs:range xsd:string .
+
+occ:hasDiagnosis a owl:ObjectProperty ;
+    rdfs:domain occ:Worker ;
+    rdfs:range occ:Diagnosis .
+
+occ:hasImpairment a owl:ObjectProperty ;
+    rdfs:domain occ:Diagnosis ;
+    rdfs:range occ:Impairment .
+
+occ:icd10Code a owl:DatatypeProperty ;
+    rdfs:domain occ:OccupationalDisease ;
+    rdfs:range xsd:string .
+
+occ:involvesICF a owl:ObjectProperty ;
+    rdfs:domain occ:Impairment ;
+    rdfs:range occ:ICFCode .
+
+occ:qualifier a owl:DatatypeProperty ;
+    rdfs:domain occ:Impairment ;
+    rdfs:range xsd:integer .
+
+occ:severityLevel a owl:DatatypeProperty ;
+    rdfs:domain occ:Diagnosis ;
+    rdfs:range xsd:string .
+
+occ:surname a owl:DatatypeProperty ;
+    rdfs:domain occ:Worker ;
+    rdfs:range xsd:string .
+
+occ:DIAG_01 a occ:Diagnosis,
+        owl:NamedIndividual ;
+    occ:diagnosedDisease occ:DIS_COPD ;
+    occ:hasImpairment occ:IMP_001,
+        occ:IMP_002,
+        occ:IMP_003,
+        occ:IMP_004 ;
+    occ:severityLevel "Severe"^^xsd:string .
+
+occ:DIAG_02 a occ:Diagnosis,
+        owl:NamedIndividual ;
+    occ:diagnosedDisease occ:DIS_HERNIA ;
+    occ:hasImpairment occ:IMP_005,
+        occ:IMP_006,
+        occ:IMP_007,
+        occ:IMP_008,
+        occ:IMP_009,
+        occ:IMP_012,
+        occ:IMP_013,
+        occ:IMP_014,
+        occ:IMP_015 ;
+    occ:severityLevel "Moderate"^^xsd:string .
+
+occ:DIAG_03 a occ:Diagnosis,
+        owl:NamedIndividual ;
+    occ:diagnosedDisease occ:DIS_HEARING ;
+    occ:hasImpairment occ:IMP_010,
+        occ:IMP_011,
+        occ:IMP_016,
+        occ:IMP_017 ;
+    occ:severityLevel "Severe"^^xsd:string .
+
+occ:DIAG_04 a occ:Diagnosis,
+        owl:NamedIndividual ;
+    occ:diagnosedDisease occ:DIS_BURSITIS ;
+    occ:hasImpairment occ:IMP_018,
+        occ:IMP_019 ;
+    occ:severityLevel "Severe"^^xsd:string .
+
+occ:DIAG_05 a occ:Diagnosis,
+        owl:NamedIndividual ;
+    occ:diagnosedDisease occ:DIS_OSTEO ;
+    occ:hasImpairment occ:IMP_020,
+        occ:IMP_021,
+        occ:IMP_022,
+        occ:IMP_023,
+        occ:IMP_024,
+        occ:IMP_025,
+        occ:IMP_026,
+        occ:IMP_028,
+        occ:IMP_029,
+        occ:IMP_030 ;
+    occ:severityLevel "Severe"^^xsd:string .
+
+occ:DIAG_06 a occ:Diagnosis,
+        owl:NamedIndividual ;
+    occ:diagnosedDisease occ:DIS_BURSITIS ;
+    occ:hasImpairment occ:IMP_027 ;
+    occ:severityLevel "Severe"^^xsd:string .
+
+occ:DIAG_07 a occ:Diagnosis,
+        owl:NamedIndividual ;
+    occ:diagnosedDisease occ:DIS_BURSITIS ;
+    occ:hasImpairment occ:IMP_031,
+        occ:IMP_032,
+        occ:IMP_033,
+        occ:IMP_034,
+        occ:IMP_038,
+        occ:IMP_039,
+        occ:IMP_040,
+        occ:IMP_041,
+        occ:IMP_042 ;
+    occ:severityLevel "Severe"^^xsd:string .
+
+occ:DIAG_08 a occ:Diagnosis,
+        owl:NamedIndividual ;
+    occ:diagnosedDisease occ:DIS_TENDINOPATHY ;
+    occ:hasImpairment occ:IMP_035,
+        occ:IMP_036,
+        occ:IMP_037 ;
+    occ:severityLevel "Severe"^^xsd:string .
+
+occ:DIS_COPD a occ:OccupationalDisease,
+        owl:NamedIndividual ;
+    occ:affectedSystem "Respiratory"^^xsd:string ;
+    occ:diseaseName "Broncopneumopatia cronica ostruttiva"^^xsd:string ;
+    occ:icd10Code "J68.4"^^xsd:string .
+
+occ:DIS_HEARING a occ:OccupationalDisease,
+        owl:NamedIndividual ;
+    occ:affectedSystem "Auditory"^^xsd:string ;
+    occ:diseaseName "Ipoacusia da rumore"^^xsd:string ;
+    occ:icd10Code "H83.3"^^xsd:string .
+
+occ:DIS_HERNIA a occ:OccupationalDisease,
+        owl:NamedIndividual ;
+    occ:affectedSystem "Musculoskeletal"^^xsd:string ;
+    occ:diseaseName "Ernia discale del tratto lombare"^^xsd:string ;
+    occ:icd10Code "M51.2"^^xsd:string .
+
+occ:DIS_OSTEO a occ:OccupationalDisease,
+        owl:NamedIndividual ;
+    occ:affectedSystem "Musculoskeletal"^^xsd:string ;
+    occ:diseaseName "Osteoartropatie dei cassoni/palombari"^^xsd:string ;
+    occ:icd10Code "M90.3"^^xsd:string .
+
+occ:DIS_TENDINOPATHY a occ:OccupationalDisease,
+        owl:NamedIndividual ;
+    occ:affectedSystem "Musculoskeletal"^^xsd:string ;
+    occ:diseaseName "Tendinopatia degenerativa quadricipite"^^xsd:string ;
+    occ:icd10Code "M76.8"^^xsd:string .
+
+occ:ICFCode a owl:Class .
+
+occ:IMP_001 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b440> ;
+    occ:qualifier 3 .
+
+occ:IMP_002 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b445> ;
+    occ:qualifier 2 .
+
+occ:IMP_003 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b455> ;
+    occ:qualifier 3 .
+
+occ:IMP_004 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b4550> ;
+    occ:qualifier 3 .
+
+occ:IMP_005 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b28013> ;
+    occ:qualifier 2 .
+
+occ:IMP_006 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b710> ;
+    occ:qualifier 2 .
+
+occ:IMP_007 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b715> ;
+    occ:qualifier 2 .
+
+occ:IMP_008 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b730> ;
+    occ:qualifier 2 .
+
+occ:IMP_009 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b780> ;
+    occ:qualifier 2 .
+
+occ:IMP_010 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b230> ;
+    occ:qualifier 3 .
+
+occ:IMP_011 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b240> ;
+    occ:qualifier 3 .
+
+occ:IMP_012 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d410> ;
+    occ:qualifier 2 .
+
+occ:IMP_013 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d4105> ;
+    occ:qualifier 2 .
+
+occ:IMP_014 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d430> ;
+    occ:qualifier 3 .
+
+occ:IMP_015 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d450> ;
+    occ:qualifier 2 .
+
+occ:IMP_016 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d310> ;
+    occ:qualifier 3 .
+
+occ:IMP_017 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d350> ;
+    occ:qualifier 3 .
+
+occ:IMP_018 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#s43010> ;
+    occ:qualifier 3 .
+
+occ:IMP_019 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#s43011> ;
+    occ:qualifier 3 .
+
+occ:IMP_020 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b710> ;
+    occ:qualifier 3 .
+
+occ:IMP_021 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b715> ;
+    occ:qualifier 2 .
+
+occ:IMP_022 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b28016> ;
+    occ:qualifier 2 .
+
+occ:IMP_023 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b28015> ;
+    occ:qualifier 2 .
+
+occ:IMP_024 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b730> ;
+    occ:qualifier 3 .
+
+occ:IMP_025 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b740> ;
+    occ:qualifier 3 .
+
+occ:IMP_026 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b780> ;
+    occ:qualifier 3 .
+
+occ:IMP_027 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b7802> ;
+    occ:qualifier 3 .
+
+occ:IMP_028 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d410> ;
+    occ:qualifier 2 .
+
+occ:IMP_029 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d430> ;
+    occ:qualifier 3 .
+
+occ:IMP_030 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d450> ;
+    occ:qualifier 2 .
+
+occ:IMP_031 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b28015> ;
+    occ:qualifier 3 .
+
+occ:IMP_032 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b28016> ;
+    occ:qualifier 2 .
+
+occ:IMP_033 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b710> ;
+    occ:qualifier 3 .
+
+occ:IMP_034 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b715> ;
+    occ:qualifier 3 .
+
+occ:IMP_035 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b730> ;
+    occ:qualifier 3 .
+
+occ:IMP_036 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b740> ;
+    occ:qualifier 2 .
+
+occ:IMP_037 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#b780> ;
+    occ:qualifier 2 .
+
+occ:IMP_038 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d410> ;
+    occ:qualifier 3 .
+
+occ:IMP_039 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d4102> ;
+    occ:qualifier 2 .
+
+occ:IMP_040 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d4105> ;
+    occ:qualifier 3 .
+
+occ:IMP_041 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d430> ;
+    occ:qualifier 3 .
+
+occ:IMP_042 a occ:Impairment,
+        owl:NamedIndividual ;
+    occ:involvesICF <http://www.stiima.cnr.it/ICF-exc-coreset#d446> ;
+    occ:qualifier 3 .
+
+occ:DIS_BURSITIS a occ:OccupationalDisease,
+        owl:NamedIndividual ;
+    occ:affectedSystem "Musculoskeletal"^^xsd:string ;
+    occ:diseaseName "Borsite cronica"^^xsd:string ;
+    occ:icd10Code "M70.4"^^xsd:string .
+
+occ:Worker a owl:Class .
+
+occ:OccupationalDisease a owl:Class .
+
+occ:Diagnosis a owl:Class .
+
+occ:Impairment a owl:Class .
+

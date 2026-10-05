@@ -33,7 +33,7 @@ try:
     import os
     from pathlib import Path
     if "JAVA_EXE" in os.environ:
-        owlready2.JAVA_EXE = os.environ["JAVA_EXE"]
+        setattr(owlready2, "JAVA_EXE", os.environ["JAVA_EXE"])
     else:
         # Fallback detection for bundled JRE relative to this script
         _current_dir = Path(__file__).parent.resolve()
@@ -44,7 +44,7 @@ try:
             _current_dir / "jre-win" / "bin" / "java.exe",
         ]:
             if _candidate.exists():
-                owlready2.JAVA_EXE = str(_candidate)
+                setattr(owlready2, "JAVA_EXE", str(_candidate))
                 break
 
     from owlready2 import (
@@ -86,7 +86,7 @@ try:
     owlready2.triplelite.Graph.restore_iri = _safe_restore_iri
 
     import owlready2.reasoning as _owl_reasoning
-    _owl_reasoning.JAVA_MEMORY = int(os.environ.get("PELLET_JAVA_MEMORY", "4096"))
+    setattr(_owl_reasoning, "JAVA_MEMORY", int(os.environ.get("PELLET_JAVA_MEMORY", "4096")))
 
 except ImportError as exc:
     raise ImportError(
@@ -967,7 +967,7 @@ def get_health_conditions(worker_id: str) -> dict:
             "ap1_qualifier": int(ap1q_raw) if ap1q_raw is not None else None,
         })
 
-    conditions.sort(key=lambda c: c["icf_code"])
+    conditions.sort(key=lambda c: str(c.get("icf_code") or ""))
     return {
         "worker_id" : worker_id,
         "conditions": conditions,
@@ -1284,7 +1284,7 @@ def get_skill_detail(worker_id: str, job_id: str) -> dict:
             "description"      : entry.get("desc", ""),
         })
 
-    skills.sort(key=lambda s: (-s["cs"], s["id"]))
+    skills.sort(key=lambda s: (-float(s.get("cs") or 0), str(s.get("id") or "")))
     return {
         "worker_id": worker_id,
         "job_id"   : job_id,

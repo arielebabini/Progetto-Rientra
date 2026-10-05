@@ -1,0 +1,16 @@
+PREFIX occ: <http://www.semanticweb.org/ontologies/occupational-disease#>
+SELECT ?firstName ?surname ?icfCode ?qualifier
+WHERE {
+    ?worker a occ:Worker ;
+            occ:firstName ?firstName ;
+            occ:surname ?surname ;
+            occ:hasDiagnosis ?diag .
+    ?diag occ:diagnosedDisease ?dis ;
+          occ:hasImpairment ?imp .
+    ?dis occ:icd10Code ?icd .
+    FILTER(STR(?icd) = "H83.3")
+    ?imp occ:involvesICF ?icf ;
+         occ:qualifier ?qualifier .
+    BIND(STRAFTER(STR(?icf), "#") AS ?icfCode)
+}
+ORDER BY ?icfCode

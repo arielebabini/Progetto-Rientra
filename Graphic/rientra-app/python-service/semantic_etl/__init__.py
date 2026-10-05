@@ -11,6 +11,9 @@ from semantic_etl.core import (
     SemanticETLPipeline,
     ValidationErrorItem,
 )
+from semantic_etl.profiles.occupational_disease import (
+    OccupationalDiseaseProfile,
+)
 from semantic_etl.profiles.rientra import RientraProfile
 
 __all__ = [
@@ -19,4 +22,5 @@ __all__ = [
     "ImportResult",
     "ValidationErrorItem",
     "RientraProfile",
+    "OccupationalDiseaseProfile",
 ]

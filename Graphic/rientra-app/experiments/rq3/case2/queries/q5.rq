@@ -1,0 +1,11 @@
+PREFIX occ: <http://www.semanticweb.org/ontologies/occupational-disease#>
+SELECT ?surname (COUNT(?imp) AS ?totalImpairments) (ROUND(AVG(?qualifier) * 100) / 100 AS ?avgQualifier)
+WHERE {
+    ?worker a occ:Worker ;
+            occ:surname ?surname ;
+            occ:hasDiagnosis ?diag .
+    ?diag occ:hasImpairment ?imp .
+    ?imp occ:qualifier ?qualifier .
+}
+GROUP BY ?surname
+ORDER BY ?surname

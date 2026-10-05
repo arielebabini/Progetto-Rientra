@@ -1,0 +1,12 @@
+PREFIX occ: <http://www.semanticweb.org/ontologies/occupational-disease#>
+SELECT ?firstName ?surname ?diseaseName ?icd10
+WHERE {
+    ?worker a occ:Worker ;
+            occ:firstName ?firstName ;
+            occ:surname ?surname ;
+            occ:hasDiagnosis ?diag .
+    ?diag occ:diagnosedDisease ?dis .
+    ?dis occ:diseaseName ?diseaseName ;
+         occ:icd10Code ?icd10 .
+}
+ORDER BY ?surname ?firstName ?icd10

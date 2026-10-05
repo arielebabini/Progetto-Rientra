@@ -1,0 +1,101 @@
+@prefix occ: <http://www.semanticweb.org/ontologies/occupational-disease#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://www.semanticweb.org/ontologies/occupational-disease> a owl:Ontology .
+
+occ:DIS_BURSITIS a occ:OccupationalDisease,
+        owl:NamedIndividual ;
+    occ:affectedSystem "Musculoskeletal"^^xsd:string ;
+    occ:diseaseName "Borsite cronica"^^xsd:string ;
+    occ:icd10Code "M70.4"^^xsd:string .
+
+occ:DIS_COPD a occ:OccupationalDisease,
+        owl:NamedIndividual ;
+    occ:affectedSystem "Respiratory"^^xsd:string ;
+    occ:diseaseName "Broncopneumopatia cronica ostruttiva"^^xsd:string ;
+    occ:icd10Code "J68.4"^^xsd:string .
+
+occ:DIS_HEARING a occ:OccupationalDisease,
+        owl:NamedIndividual ;
+    occ:affectedSystem "Auditory"^^xsd:string ;
+    occ:diseaseName "Ipoacusia da rumore"^^xsd:string ;
+    occ:icd10Code "H83.3"^^xsd:string .
+
+occ:DIS_HERNIA a occ:OccupationalDisease,
+        owl:NamedIndividual ;
+    occ:affectedSystem "Musculoskeletal"^^xsd:string ;
+    occ:diseaseName "Ernia discale del tratto lombare"^^xsd:string ;
+    occ:icd10Code "M51.2"^^xsd:string .
+
+occ:DIS_OSTEO a occ:OccupationalDisease,
+        owl:NamedIndividual ;
+    occ:affectedSystem "Musculoskeletal"^^xsd:string ;
+    occ:diseaseName "Osteoartropatie dei cassoni/palombari"^^xsd:string ;
+    occ:icd10Code "M90.3"^^xsd:string .
+
+occ:DIS_TENDINOPATHY a occ:OccupationalDisease,
+        owl:NamedIndividual ;
+    occ:affectedSystem "Musculoskeletal"^^xsd:string ;
+    occ:diseaseName "Tendinopatia degenerativa quadricipite"^^xsd:string ;
+    occ:icd10Code "M76.8"^^xsd:string .
+
+occ:affectedSystem a owl:DatatypeProperty ;
+    rdfs:domain occ:OccupationalDisease ;
+    rdfs:range xsd:string .
+
+occ:birthday a owl:DatatypeProperty ;
+    rdfs:domain occ:Worker ;
+    rdfs:range xsd:date .
+
+occ:diagnosedDisease a owl:ObjectProperty ;
+    rdfs:domain occ:Diagnosis ;
+    rdfs:range occ:OccupationalDisease .
+
+occ:diseaseName a owl:DatatypeProperty ;
+    rdfs:domain occ:OccupationalDisease ;
+    rdfs:range xsd:string .
+
+occ:firstName a owl:DatatypeProperty ;
+    rdfs:domain occ:Worker ;
+    rdfs:range xsd:string .
+
+occ:hasDiagnosis a owl:ObjectProperty ;
+    rdfs:domain occ:Worker ;
+    rdfs:range occ:Diagnosis .
+
+occ:hasImpairment a owl:ObjectProperty ;
+    rdfs:domain occ:Diagnosis ;
+    rdfs:range occ:Impairment .
+
+occ:icd10Code a owl:DatatypeProperty ;
+    rdfs:domain occ:OccupationalDisease ;
+    rdfs:range xsd:string .
+
+occ:involvesICF a owl:ObjectProperty ;
+    rdfs:domain occ:Impairment ;
+    rdfs:range occ:ICFCode .
+
+occ:qualifier a owl:DatatypeProperty ;
+    rdfs:domain occ:Impairment ;
+    rdfs:range xsd:integer .
+
+occ:severityLevel a owl:DatatypeProperty ;
+    rdfs:domain occ:Diagnosis ;
+    rdfs:range xsd:string .
+
+occ:surname a owl:DatatypeProperty ;
+    rdfs:domain occ:Worker ;
+    rdfs:range xsd:string .
+
+occ:ICFCode a owl:Class .
+
+occ:Impairment a owl:Class .
+
+occ:Diagnosis a owl:Class .
+
+occ:Worker a owl:Class .
+
+occ:OccupationalDisease a owl:Class .
+
