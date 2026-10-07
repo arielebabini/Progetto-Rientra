@@ -20,7 +20,8 @@ experiments/
 │   ├── scripts/            # Modular evaluation and comparison scripts
 │   └── run_all_rq1.py      # Master pipeline orchestrator (One-Click runner)
 ├── rq2/                    # RQ2: Scalability and runtime performance benchmarks
-├── rq3/                    # RQ3: Incremental mutation and consistency preservation
+├── rq3/                    # RQ3: Generalizability and pipeline reusability on second case study
+├── robustness/             # Input robustness & ontology integrity test suite (Step 7)
 └── results/                # Aggregated outputs, comparison matrices, and visualisations
 ```
 
@@ -30,7 +31,8 @@ experiments/
 
 - **RQ1**: Evaluation of pipeline materialisation fidelity and SWRL task suitability reasoning accuracy compared against an independent ground truth.
 - **RQ2**: Computational scalability and execution time of Pellet reasoning and R2RML materialisation across scaling instance sizes.
-- **RQ3**: Real-time mutation consistency and consistency preservation during incremental worker and condition updates.
+- **RQ3**: Generalizability and pipeline reusability on a distinct domain with $\le 5\%$ core modifications and 100% Query Pass Rate.
+- **Robustness**: Systematic rejection of malformed relational inputs with 100% ontology integrity preservation (pre/post SHA-256 match).
 
 ---
 
