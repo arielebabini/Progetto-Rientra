@@ -63,7 +63,15 @@ try:
     from owlready2 import World, Thing, sync_reasoner_pellet
     import owlready2.reasoning as _owl_reasoning
     import import_workers.importer as imp
-    from generate_workers import load_reference_templates, generate_dataset_for_n, render_sql, write_sqlite_db
+    try:
+        from generate_workers import load_reference_templates, generate_dataset_for_n, render_sql, write_sqlite_db
+    except ImportError:
+        from experiments.rq2.generate_workers import (  # type: ignore[no-redef]
+            load_reference_templates,
+            generate_dataset_for_n,
+            render_sql,
+            write_sqlite_db,
+        )
 except ImportError as err:
     print(f"[ERROR] Required dependencies missing: {err}")
     sys.exit(1)
@@ -191,10 +199,10 @@ def test_single_n(
         # 5. Pellet Reasoning
         t0 = time.perf_counter()
         pellet_ok = False
-        t_pellet = None
-        t_query = None
+        t_pellet: float | None = None
+        t_query: float | None = None
         status = "SUCCESS"
-        triples_post = None
+        triples_post: int | None = None
 
         world = World()
         onto = world.get_ontology(str(isolated_rdf)).load()
@@ -229,7 +237,9 @@ def test_single_n(
             world.close()
             restore_owlready_safeguards(orig_setattr, orig_apply_reasoning)
 
-        t_total = (t_validation + t_mapping + t_morph + t_insertion + t_pellet + t_query) if pellet_ok else None
+        t_total: float | None = None
+        if pellet_ok and t_pellet is not None and t_query is not None:
+            t_total = t_validation + t_mapping + t_morph + t_insertion + t_pellet + t_query
 
         return {
             "dimension_N": n,
@@ -321,7 +331,10 @@ def main():
 
     print("=" * 82)
     if exact_nfail is not None:
-        print(f"  ★ EXACT MAXIMUM VIABLE DIMENSION (N_max)  : N = {exact_nmax} workers ({4 + exact_nmax} total in graph)")
+        if exact_nmax is not None:
+            print(f"  ★ EXACT MAXIMUM VIABLE DIMENSION (N_max)  : N = {exact_nmax} workers ({4 + exact_nmax} total in graph)")
+        else:
+            print(f"  ★ EXACT MAXIMUM VIABLE DIMENSION (N_max)  : N < {args.start} (failed on first tested dimension)")
         print(f"  ★ EXACT FIRST SATURATION POINT (N_fail)   : N = {exact_nfail} workers (triggered OutOfMemoryError)")
         print(f"  ★ Search duration                         : {total_search_time:.1f} seconds")
     else:

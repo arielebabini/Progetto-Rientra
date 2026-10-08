@@ -21,11 +21,14 @@ Usage:
 ==============================================================================
 """
 
+from __future__ import annotations
+
 import argparse
 import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 RQ2_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = RQ2_DIR.parent.parent
@@ -76,7 +79,7 @@ def print_banner(title: str):
     print("=" * 80)
 
 
-def run_step(step_dict: dict, extra_args: list = None) -> bool:
+def run_step(step_dict: dict[str, Any], extra_args: list[str] | None = None) -> bool:
     print_banner(f"RUNNING STEP {step_dict['id']}: {step_dict['name']}")
     script_path = step_dict["script"]
     cmd = [str(PYTHON_EXE), str(script_path)]
@@ -147,10 +150,12 @@ def main():
     print(f"All requested steps completed successfully in {overall_elapsed:.2f}s.")
     print("Generated Artifacts:")
     for step in STEPS:
-        for art in step["artifacts"]:
-            art_path = RQ2_DIR / art
-            status = "FOUND" if art_path.exists() else "MISSING"
-            print(f"  [{status}] {art}")
+        artifacts = step.get("artifacts", [])
+        if isinstance(artifacts, list):
+            for art in artifacts:
+                art_path = RQ2_DIR / str(art)
+                status = "FOUND" if art_path.exists() else "MISSING"
+                print(f"  [{status}] {art}")
     print("=" * 80)
 
 

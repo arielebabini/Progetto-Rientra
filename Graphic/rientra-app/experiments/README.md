@@ -20,8 +20,19 @@ experiments/
 │   ├── scripts/            # Modular evaluation and comparison scripts
 │   └── run_all_rq1.py      # Master pipeline orchestrator (One-Click runner)
 ├── rq2/                    # RQ2: Scalability and runtime performance benchmarks
+│   ├── README.md           # RQ2 protocol, benchmark metrics, and N_max declaration
+│   ├── data/               # Relational SQL datasets and SQLite DBs (N=1..100)
+│   ├── benchmark.py        # Scalability benchmark suite (5 repetitions per N)
+│   ├── find_exact_nmax.py  # Step-by-step saturation boundary search (N=21..27)
+│   └── run_all_rq2.py      # Master RQ2 runner
 ├── rq3/                    # RQ3: Generalizability and pipeline reusability on second case study
+│   ├── README.md           # RQ3 protocol, refactoring analysis, and query pass metrics
+│   ├── case2/              # Second case study (Occupational Diseases & Impairments)
+│   └── evaluate_rq3.py     # Automated evaluation on 5 reference SPARQL queries
 ├── robustness/             # Input robustness & ontology integrity test suite (Step 7)
+│   ├── README.md           # Robustness taxonomy (12 categories) & integrity protocol
+│   ├── invalid_inputs/     # Mutated SQL inputs with injected domain/schema errors
+│   └── test_robustness.py  # Automated robustness test runner (100% rejection/integrity)
 └── results/                # Aggregated outputs, comparison matrices, and visualisations
 ```
 

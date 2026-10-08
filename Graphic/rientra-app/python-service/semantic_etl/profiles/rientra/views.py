@@ -14,7 +14,8 @@ from semantic_etl.profiles.rientra.constants import OPTIONAL_PERSON_COLUMNS
 
 def create_views(
     conn: sqlite3.Connection,
-    ontology_context: dict[str, Any],
+    ontology_context: dict[str, Any] | set[str],
+    known_jobs: set[str] | None = None,
 ) -> tuple[int, int, int, int]:
     """
     Create temporary tables and views required for Rientr@ R2RML mapping:
@@ -27,8 +28,12 @@ def create_views(
     Returns:
       (valid_icf, skipped_icf, valid_jobs, skipped_jobs)
     """
-    known_icf = ontology_context.get("known_icf", set())
-    known_jobs = ontology_context.get("known_jobs", set())
+    if isinstance(ontology_context, dict):
+        known_icf = ontology_context.get("known_icf", set())
+        jobs = ontology_context.get("known_jobs", set())
+    else:
+        known_icf = ontology_context
+        jobs = known_jobs if known_jobs is not None else set()
 
     conn.execute("DROP TABLE IF EXISTS _known_icf")
     conn.execute("CREATE TABLE _known_icf (icf_code TEXT PRIMARY KEY)")
@@ -36,7 +41,7 @@ def create_views(
 
     conn.execute("DROP TABLE IF EXISTS _known_jobs")
     conn.execute("CREATE TABLE _known_jobs (job_id TEXT PRIMARY KEY)")
-    conn.executemany("INSERT OR IGNORE INTO _known_jobs VALUES (?)", [(j,) for j in known_jobs])
+    conn.executemany("INSERT OR IGNORE INTO _known_jobs VALUES (?)", [(j,) for j in jobs])
 
     # Ensure optional FOAF columns exist on person table with exact casing
     existing_person_cols = {

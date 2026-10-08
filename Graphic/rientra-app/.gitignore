@@ -36,6 +36,10 @@ python-service/jre-win
 python-service/python-win
 temp-runtimes/
 
+# Python cache and bytecode
+__pycache__/
+*.pyc
+
 # Reasoning cache and database backups
 python-service/reasoning_cache
 python-service/Rientra_backup.rdf

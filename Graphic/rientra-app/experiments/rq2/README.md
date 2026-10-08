@@ -44,8 +44,10 @@ experiments/rq2/
 ├── benchmark.py                # Steps 2.3 & 2.4: Timed benchmark runner (5 repetitions)
 ├── generate_workers.py         # Step 2.1: Reproducible worker dataset generator
 ├── verify_step2_2.py           # Step 2.2: Test isolation & non-accumulation harness
+├── find_exact_nmax.py          # Step 2.5: Exact Nmax saturation boundary search (step = 1)
 ├── rq2_scalability.csv         # Raw benchmark records (30 trials)
 ├── rq2_scalability_summary.csv # Statistical aggregation per N (Median, IQR, Mean, Std)
+├── nmax_search_results.csv     # Step 2.5: Detailed sequential boundary search results
 ├── data/                       # Generated SQLite databases & SQL scripts (N=1..100)
 │   ├── workers_1.sql   / workers_1.db
 │   ├── workers_5.sql   / workers_5.db
@@ -67,9 +69,11 @@ experiments/rq2/
 | `generate_workers.py` | Relational worker generator with canonical seed | Step 2.1 | Verified |
 | `verify_step2_2.py` | Ephemeral test isolation and non-accumulation suite | Step 2.2 | 100% PASS across all $N$ |
 | `benchmark.py` | High-precision multi-phase timer suite (5 repetitions) | Steps 2.3 & 2.4 | 30 trials executed |
+| `find_exact_nmax.py` | Step-by-step saturation boundary search (step = 1) | Step 2.5 | $N_{max}=26, N_{fail}=27$ |
 | `run_all_rq2.py` | Master one-click orchestrator for Steps 2.1 – 2.5 | Master Runner | Complete |
 | `rq2_scalability.csv` | Raw timing measurements per phase and trial | 30 rows $\times$ 15 columns | Complete |
 | `rq2_scalability_summary.csv` | Robust statistical aggregations (Median, IQR, Mean, Std) | 6 rows ($N=1..100$) | Complete |
+| `nmax_search_results.csv` | Sequential boundary search records ($N=21 \dots 27$) | Step 2.5 | Complete |
 
 ---
 
@@ -151,4 +155,7 @@ Each step can also be run independently:
 
 # Steps 2.3 & 2.4: Scalability Benchmark Suite (5 Repetitions)
 ./python-service/.venv/bin/python experiments/rq2/benchmark.py --sizes 1 5 10 20 50 100 --repetitions 5
+
+# Step 2.5: Exact Nmax Saturation Boundary Search (Step = 1)
+./python-service/.venv/bin/python experiments/rq2/find_exact_nmax.py --start 21 --max 45
 ```

@@ -97,12 +97,12 @@ def main() -> None:
         exp_count = expected_data[qid]["count"]
 
         qres = g.query(qstr)
+        vars_list = [str(v) for v in (qres.vars or [])]
         actual_rows = []
-        for r in qres:
-            row_dict = {}
-            for var in qres.vars:
-                val = r[var]
-                row_dict[str(var)] = str(val) if val is not None else ""
+        for row in qres.bindings:
+            row_dict = {str(k): str(v) if v is not None else "" for k, v in row.items()}
+            for var_name in vars_list:
+                row_dict.setdefault(var_name, "")
             actual_rows.append(row_dict)
 
         exp_set = set(normalize_row(r) for r in exp_rows)

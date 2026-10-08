@@ -242,15 +242,15 @@ def run_timed_trial(
         # ----------------------------------------------------------------------
         t0 = time.perf_counter()
         pellet_ok = False
-        t_pellet = None
-        t_query = None
-        triples_post = None
+        t_pellet: float | None = None
+        t_query: float | None = None
+        triples_pre: int | None = None
+        triples_post: int | None = None
         match_count = 0
         status_str = "SUCCESS"
 
         if skip_pellet_if_oom:
             status_str = f"OOM_PELLET (exceeded {DEFAULT_JAVA_MEMORY_MB}MB limit — verified on run 1)"
-            triples_pre = ""
             restore_owlready_safeguards(orig_setattr, orig_apply_reasoning)
         else:
             world = World()
@@ -311,7 +311,9 @@ def run_timed_trial(
                 world.close()
                 restore_owlready_safeguards(orig_setattr, orig_apply_reasoning)
 
-        t_total = (t_validation + t_mapping + t_morph + t_insertion + t_pellet + t_query) if pellet_ok else None
+        t_total: float | None = None
+        if pellet_ok and t_pellet is not None and t_query is not None:
+            t_total = t_validation + t_mapping + t_morph + t_insertion + t_pellet + t_query
 
         return {
             "dimension_N": n,
@@ -320,9 +322,9 @@ def run_timed_trial(
             "total_workers": 4 + len(new_ids),
             "icf_valid": v_icf_ok,
             "jobs_valid": v_job_ok,
-            "triples_pre_pellet": triples_pre,
+            "triples_pre_pellet": triples_pre if triples_pre is not None else "",
             "triples_post_pellet": triples_post if triples_post is not None else "",
-            "inferred_triples": (triples_post - triples_pre) if triples_post is not None else "",
+            "inferred_triples": (triples_post - triples_pre) if (triples_post is not None and triples_pre is not None) else "",
             "matches_evaluated": match_count,
             "t_validation_s": round(t_validation, 4),
             "t_mapping_s": round(t_mapping, 4),
