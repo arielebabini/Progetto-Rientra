@@ -132,60 +132,6 @@
 
     <!-- ===== IMPORTED / UPDATED ENTITIES (OCCUPATIONAL_DISEASE) ===== -->
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_034">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b715"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_041">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d430"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_031">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b28015"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_039">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d4102"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_033">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b710"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_040">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d4105"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_038">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d410"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_032">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b28016"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_042">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d446"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_037">
         <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
         <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b780"/>
@@ -204,19 +150,58 @@
         <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_07">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Diagnosis"/>
-        <occ:diagnosedDisease rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIS_BURSITIS"/>
-        <occ:severityLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Severe</occ:severityLevel>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_034"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_041"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_031"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_039"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_033"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_040"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_038"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_032"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_042"/>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_039">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d4102"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_038">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d410"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_031">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b28015"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_034">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b715"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_042">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d446"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_040">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d4105"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_041">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d430"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_033">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b710"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_032">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b28016"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_08">
@@ -228,14 +213,29 @@
         <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_035"/>
     </owl:NamedIndividual>
 
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_07">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Diagnosis"/>
+        <occ:diagnosedDisease rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIS_BURSITIS"/>
+        <occ:severityLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Severe</occ:severityLevel>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_039"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_038"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_031"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_034"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_042"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_040"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_041"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_033"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_032"/>
+    </owl:NamedIndividual>
+
     <!-- Worker: W_Fantozzi -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#W_Fantozzi">
         <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Worker"/>
         <occ:firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Pina</occ:firstName>
         <occ:surname rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Fantozzi</occ:surname>
         <occ:birthday rdf:datatype="http://www.w3.org/2001/XMLSchema#date">1985-03-15</occ:birthday>
-        <occ:hasDiagnosis rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_07"/>
         <occ:hasDiagnosis rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_08"/>
+        <occ:hasDiagnosis rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_07"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_027">
@@ -244,10 +244,52 @@
         <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
     </owl:NamedIndividual>
 
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_022">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b28016"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_025">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b740"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_024">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b730"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_030">
         <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
         <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d450"/>
         <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_021">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b715"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_020">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b710"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_026">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b780"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_029">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d430"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_028">
@@ -262,48 +304,6 @@
         <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_020">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b710"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_024">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b730"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_029">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d430"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_021">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b715"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_025">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b740"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_026">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b780"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_022">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b28016"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
-    </owl:NamedIndividual>
-
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_06">
         <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Diagnosis"/>
         <occ:diagnosedDisease rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIS_BURSITIS"/>
@@ -315,16 +315,16 @@
         <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Diagnosis"/>
         <occ:diagnosedDisease rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIS_OSTEO"/>
         <occ:severityLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Severe</occ:severityLevel>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_022"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_025"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_024"/>
         <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_030"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_021"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_020"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_026"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_029"/>
         <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_028"/>
         <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_023"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_020"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_024"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_029"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_021"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_025"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_026"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_022"/>
     </owl:NamedIndividual>
 
     <!-- Worker: W_Ionio -->
@@ -337,21 +337,45 @@
         <occ:hasDiagnosis rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_05"/>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_007">
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_019">
         <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b715"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#s43011"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_013">
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_018">
         <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d4105"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#s43010"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_005">
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_010">
         <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b28013"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b230"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_011">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b240"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_016">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d310"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_017">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d350"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_008">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b730"/>
         <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
     </owl:NamedIndividual>
 
@@ -361,9 +385,15 @@
         <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_008">
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_013">
         <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b730"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d4105"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_015">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d450"/>
         <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
     </owl:NamedIndividual>
 
@@ -373,15 +403,21 @@
         <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_015">
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_007">
         <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d450"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b715"/>
         <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_006">
         <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
         <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b710"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_005">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b28013"/>
         <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
     </owl:NamedIndividual>
 
@@ -397,15 +433,15 @@
         <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_001">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b440"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_004">
         <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
         <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b4550"/>
+        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_001">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
+        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b440"/>
         <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
     </owl:NamedIndividual>
 
@@ -415,54 +451,36 @@
         <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</occ:qualifier>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_018">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#s43010"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_04">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Diagnosis"/>
+        <occ:diagnosedDisease rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIS_BURSITIS"/>
+        <occ:severityLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Severe</occ:severityLevel>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_019"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_018"/>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_019">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#s43011"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_016">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d310"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_011">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b240"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_017">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#d350"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#IMP_010">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Impairment"/>
-        <occ:involvesICF rdf:resource="http://www.stiima.cnr.it/ICF-exc-coreset#b230"/>
-        <occ:qualifier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</occ:qualifier>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_03">
+        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Diagnosis"/>
+        <occ:diagnosedDisease rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIS_HEARING"/>
+        <occ:severityLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Severe</occ:severityLevel>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_010"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_011"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_016"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_017"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_02">
         <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Diagnosis"/>
         <occ:diagnosedDisease rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIS_HERNIA"/>
         <occ:severityLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Moderate</occ:severityLevel>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_007"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_013"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_005"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_009"/>
         <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_008"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_014"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_009"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_013"/>
         <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_015"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_014"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_007"/>
         <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_006"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_005"/>
         <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_012"/>
     </owl:NamedIndividual>
 
@@ -471,27 +489,9 @@
         <occ:diagnosedDisease rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIS_COPD"/>
         <occ:severityLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Severe</occ:severityLevel>
         <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_003"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_001"/>
         <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_004"/>
+        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_001"/>
         <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_002"/>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_04">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Diagnosis"/>
-        <occ:diagnosedDisease rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIS_BURSITIS"/>
-        <occ:severityLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Severe</occ:severityLevel>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_018"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_019"/>
-    </owl:NamedIndividual>
-
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_03">
-        <rdf:type rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#Diagnosis"/>
-        <occ:diagnosedDisease rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIS_HEARING"/>
-        <occ:severityLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Severe</occ:severityLevel>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_016"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_011"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_017"/>
-        <occ:hasImpairment rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#IMP_010"/>
     </owl:NamedIndividual>
 
     <!-- Worker: W_Magalli -->
@@ -500,10 +500,10 @@
         <occ:firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Gianfranco</occ:firstName>
         <occ:surname rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Magalli</occ:surname>
         <occ:birthday rdf:datatype="http://www.w3.org/2001/XMLSchema#date">1978-09-29</occ:birthday>
-        <occ:hasDiagnosis rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_02"/>
-        <occ:hasDiagnosis rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_01"/>
         <occ:hasDiagnosis rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_04"/>
         <occ:hasDiagnosis rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_03"/>
+        <occ:hasDiagnosis rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_02"/>
+        <occ:hasDiagnosis rdf:resource="http://www.semanticweb.org/ontologies/occupational-disease#DIAG_01"/>
     </owl:NamedIndividual>
 
 </rdf:RDF>

@@ -1,1 +1,0 @@
-experiments/rq3/hardcoding_inventory.md

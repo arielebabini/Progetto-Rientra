@@ -17,9 +17,9 @@ The benchmark measures individual execution times for each core phase of the pip
 ## 2. Experimental Methodology & Protocol
 
 ### Step 2.1: Deterministic Synthetic Dataset Generation (`generate_workers.py`)
-- **Archetypes**: 4 authoritative reference worker profiles (*Franca Neri*, *Marco Rossi*, *Paolo Bianchi*, *Sandra Verdi*) extracted from [`reference_workers.sql`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq1/data/reference_workers.sql).
+- **Archetypes**: 4 authoritative reference worker profiles (*Franca Neri*, *Marco Rossi*, *Paolo Bianchi*, *Sandra Verdi*) extracted from [`reference_workers.sql`](../rq1/data/reference_workers.sql).
 - **Determinism**: Fixed pseudo-random seed (`seed = 42`) enforcing **100% byte-for-byte reproducibility** (verified via MD5 hashes).
-- **Target Sizes**: 6 dimensions ($N \in \{1, 5, 10, 20, 50, 100\}$) exported in both `.sql` and `.db` formats into [`experiments/rq2/data/`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq2/data).
+- **Target Sizes**: 6 dimensions ($N \in \{1, 5, 10, 20, 50, 100\}$) exported in both `.sql` and `.db` formats into [`data/`](data/).
 
 ### Step 2.2: Test Isolation and Non-Accumulation Harness (`verify_step2_2.py`)
 - **Isolation Guarantee**: Every single benchmark trial executes in a fresh, isolated ephemeral directory (`tempfile.TemporaryDirectory`).
@@ -30,8 +30,8 @@ The benchmark measures individual execution times for each core phase of the pip
 - **Repetitions**: Every dimension is evaluated across **5 independent repetitions** on identical hardware.
 - **Metrics Computed**: Median, Interquartile Range (IQR = $Q_3 - Q_1$), Mean, Standard Deviation, Min, Max.
 - **Output Artifacts**:
-  - Raw Trial Records: [`rq2_scalability.csv`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq2/rq2_scalability.csv)
-  - Statistical Summary: [`rq2_scalability_summary.csv`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq2/rq2_scalability_summary.csv)
+  - Raw Trial Records: [`rq2_scalability.csv`](rq2_scalability.csv)
+  - Statistical Summary: [`rq2_scalability_summary.csv`](rq2_scalability_summary.csv)
 
 ---
 
@@ -100,7 +100,7 @@ The table below presents the **Median $\pm$ IQR** across 5 independent runs for 
 - **Exact Saturation Threshold ($N_{fail}$)**: **$N = 27$ workers** ($31$ total in graph, 47,152 triples). At $N = 27$, Pellet's RETE network join token explosion exhausts the full 10,240 MB (10 GB) JVM heap, triggering `java.lang.OutOfMemoryError: Java heap space`.
 
 #### Sequential Boundary Search Progression ($N = 21 \dots 27$, step = 1):
-Detailed records exported in [`nmax_search_results.csv`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq2/nmax_search_results.csv):
+Detailed records exported in [`nmax_search_results.csv`](nmax_search_results.csv):
 
 | $N$ (Added) | Total Workers | Triples Pre-Pellet | $t_{morph}$ (s) | $t_{pellet}$ (s) | $t_{total}$ (s) | Status |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

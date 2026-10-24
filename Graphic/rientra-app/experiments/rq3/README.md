@@ -14,7 +14,7 @@ Evaluate the generalizability, modularity, and architectural decoupling of the s
 
 ## 2. Methodology & Architectural Decoupling
 
-Following the hardcoding inventory ([`hardcoding_inventory.md`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq3/hardcoding_inventory.md)), the codebase was refactored into two distinct layers:
+Following the hardcoding inventory ([`hardcoding_inventory.md`](hardcoding_inventory.md)), the codebase was refactored into two distinct layers:
 - **`semantic_etl.core` (Core Tier)**: Fully domain-agnostic orchestration (`SemanticETLPipeline`), in-memory SQLite management, Morph-KGC W3C R2RML materialization runner, transactional backup/rollback, and generic RDF splicing.
 - **`semantic_etl.profiles` (Adapter Tier)**: Domain-specific plugins implementing `BaseDomainProfile`:
   - `RientraProfile`: Original Rientr@ worker-job domain.
@@ -35,7 +35,7 @@ Following the hardcoding inventory ([`hardcoding_inventory.md`](file:///Users/ar
 ## 3. Second Case Study Specification
 
 - **Domain**: Clinical and occupational profiles of workers diagnosed with occupational diseases (WHO ICD-10) and quantified functional impairments (WHO ICF qualifiers $0 \dots 4$).
-- **Data Provenance**: Clinical documentation (`DB condizioni salute aggiuntive in base a malattia professionale.xlsx`). Detailed in [`second_case_selection.md`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq3/second_case_selection.md).
+- **Data Provenance**: Clinical documentation (`DB condizioni salute aggiuntive in base a malattia professionale.xlsx`). Detailed in [`second_case_selection.md`](second_case_selection.md).
 - **Input Relational Data**: 3 workers, 8 diagnoses, 42 functional impairment descriptors.
 - **Target Ontology**: `occupational_disease_base.rdf` (ICD-10 disease taxonomy, worker individuals, severity relations).
 - **Generated Knowledge Base**: `occupational_disease_etl.rdf` (337 total RDF triples).
@@ -99,5 +99,4 @@ Execute the automated evaluation runner from the project root:
 ```
 
 Outputs are automatically saved to:
-- [`experiments/rq3/rq3_results.csv`](file:///Users/arielebabini/Documents/Anno scolastico 25-26 (3° Uni)/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq3/rq3_results.csv)
-- [`rq3_results.csv`](file:///Users/arielebabini/Documents/Anno scolastico 25-26 (3° Uni)/Stage/Progetto-Rientra/Graphic/rientra-app/rq3_results.csv)
+- [`rq3_results.csv`](rq3_results.csv)

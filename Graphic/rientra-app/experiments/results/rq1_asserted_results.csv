@@ -1,6 +1,6 @@
-worker_id   , full_name              , ref_jobs_count, etl_jobs_count, jobs_match, ref_icf_count, etl_icf_count, icf_match, dummy_unmapped_protégé_descs, exact_match, tp , fp, fn, precision, recall, f1_score
-FrancaNeri  , Franca Neri            ,             36,             36, True      ,           110,           110, True     ,                            3, True       , 147,  0,  0,    1.0000, 1.0000,   1.0000
-MarcoRossi  , Marco Rossi            ,             36,             36, True      ,           115,           115, True     ,                            0, True       , 152,  0,  0,    1.0000, 1.0000,   1.0000
-PaoloBianchi, Paolo Bianchi          ,             36,             36, True      ,           103,           103, True     ,                            0, True       , 140,  0,  0,    1.0000, 1.0000,   1.0000
-SandraVerdi , Sandra Verdi           ,             36,             36, True      ,           115,           115, True     ,                            0, True       , 152,  0,  0,    1.0000, 1.0000,   1.0000
-GLOBAL_TOTAL, ALL 4 BENCHMARK WORKERS,            144,            144, True      ,           443,           443, True     ,                            3, 100.0%     , 591,  0,  0,    1.0000, 1.0000,   1.0000
+worker_id,full_name,ref_jobs_count,etl_jobs_count,jobs_match,ref_icf_count,etl_icf_count,icf_match,dummy_unmapped_protégé_descs,exact_match,tp,fp,fn,precision,recall,f1_score
+FrancaNeri,Franca Neri,36,36,True,110,110,True,3,True,147,0,0,1.0000,1.0000,1.0000
+MarcoRossi,Marco Rossi,36,36,True,115,115,True,0,True,152,0,0,1.0000,1.0000,1.0000
+PaoloBianchi,Paolo Bianchi,36,36,True,103,103,True,0,True,140,0,0,1.0000,1.0000,1.0000
+SandraVerdi,Sandra Verdi,36,36,True,115,115,True,0,True,152,0,0,1.0000,1.0000,1.0000
+GLOBAL_TOTAL,ALL 4 BENCHMARK WORKERS,144,144,True,443,443,True,3,100.0%,591,0,0,1.0000,1.0000,1.0000

@@ -43,3 +43,6 @@ __pycache__/
 # Reasoning cache and database backups
 python-service/reasoning_cache
 python-service/Rientra_backup.rdf
+
+# Paper figures
+experiments/figures/

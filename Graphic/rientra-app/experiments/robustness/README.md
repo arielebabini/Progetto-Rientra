@@ -59,5 +59,4 @@ Execute the test suite from the project root:
 ```
 
 Outputs are automatically saved to:
-- [`experiments/robustness/robustness_results.csv`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/robustness/robustness_results.csv)
-- [`robustness_results.csv`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/robustness_results.csv)
+- [`robustness_results.csv`](robustness_results.csv)

@@ -17,8 +17,8 @@ The dataset documents the clinical and occupational profile of workers affected 
 ## 2. Relational Model (Database)
 
 The database was formalized in standard relational SQL and instantiated in SQLite format at:
-- SQL File: [`experiments/rq3/case2/database/occupational_diseases.sql`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq3/case2/database/occupational_diseases.sql)
-- SQLite Database: [`experiments/rq3/case2/database/occupational_diseases.db`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq3/case2/database/occupational_diseases.db)
+- SQL File: [`case2/database/occupational_diseases.sql`](case2/database/occupational_diseases.sql)
+- SQLite Database: [`case2/database/occupational_diseases.db`](case2/database/occupational_diseases.db)
 
 ### 2.1 Table Schema
 ```mermaid
@@ -74,8 +74,8 @@ erDiagram
 ## 3. Reference Target Ontology
 
 The target ontology formally models domain knowledge for occupational clinical profiles:
-- **Ontology Baseline (TBox)**: [`experiments/rq3/case2/ontology/occupational_disease_base.rdf`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq3/case2/ontology/occupational_disease_base.rdf) (72 triples)
-- **Complete Target Ontology**: [`experiments/rq3/case2/ontology/occupational_disease_target.rdf`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq3/case2/ontology/occupational_disease_target.rdf) / [`.ttl`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq3/case2/ontology/occupational_disease_target.ttl) (337 triples)
+- **Ontology Baseline (TBox)**: [`case2/ontology/occupational_disease_base.rdf`](case2/ontology/occupational_disease_base.rdf) (72 triples)
+- **Complete Target Ontology**: [`case2/ontology/occupational_disease_target.rdf`](case2/ontology/occupational_disease_target.rdf) / [`.ttl`](case2/ontology/occupational_disease_target.ttl) (337 triples)
 
 ### Namespaces
 - `occ`: `http://www.semanticweb.org/ontologies/occupational-disease#`
@@ -97,7 +97,7 @@ The target ontology formally models domain knowledge for occupational clinical p
 
 ## 4. The 5 Reference SPARQL Queries and Expected Results
 
-All queries are stored in [`experiments/rq3/case2/queries/`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq3/case2/queries) and the full ground truth is documented in [`expected_results.json`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq3/case2/queries/expected_results.json).
+All queries are stored in [`case2/queries/`](case2/queries/) and the full ground truth is documented in [`expected_results.json`](case2/queries/expected_results.json).
 
 ### Query 1 (`q1.rq`): Diagnosed Occupational Diseases per Worker
 Verifies relational traversal along `Worker -> Diagnosis -> OccupationalDisease`.

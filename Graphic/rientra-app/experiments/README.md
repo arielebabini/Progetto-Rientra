@@ -69,7 +69,7 @@ experiments/
 
 ## Environment Specifications (Step 0.2)
 
-Recorded in [`experiments/base/environment.txt`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/base/environment.txt):
+Recorded in [`base/environment.txt`](base/environment.txt):
 - **Python**: `3.14.3`
 - **Java Runtime**: `OpenJDK 25.0.2` (Homebrew build 25.0.2)
 - **RDFLib**: `7.2.1`
@@ -82,7 +82,7 @@ Recorded in [`experiments/base/environment.txt`](file:///Users/arielebabini/Docu
 
 ## Scalability Benchmarks & Bottleneck Declaration (RQ2 — Step 2.5)
 
-Detailed experimental protocols, metrics, and documentation are provided in [`experiments/rq2/README.md`](file:///Users/arielebabini/Documents/Anno%20scolastico%2025-26%20%283%C2%B0%20Uni%29/Stage/Progetto-Rientra/Graphic/rientra-app/experiments/rq2/README.md).
+Detailed experimental protocols, metrics, and documentation are provided in [`rq2/README.md`](rq2/README.md).
 
 - **Maximum Tested Dimension (ETL Pipeline)**: **$N = 100$ workers** (91,174 triples materialised in 2.84s).
 - **Exact Maximum Computable Dimension (Full DL Pipeline)**: **$N_{max} = 26$ workers** ($30$ total in graph, $t_{total} = 63.05$s, $t_{pellet} = 54.45$s).
