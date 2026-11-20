@@ -3,8 +3,7 @@
 experiments/rq2/test_n26_n27_reps.py
 ────────────────────────────────────
 Executes 5 independent runs for N=26 and N=27 to provide exact multi-run
-replication data for the critical saturation boundary (N_max -> N_fail),
-as specifically requested for the paper submission.
+replication data for the critical saturation boundary (N_max -> N_fail).
 
 Outputs:
   experiments/rq2/results/rq2_n26_n27_5runs.csv
