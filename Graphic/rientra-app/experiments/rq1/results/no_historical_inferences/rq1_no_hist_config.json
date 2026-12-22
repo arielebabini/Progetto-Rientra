@@ -1,0 +1,44 @@
+{
+  "experiment": "rq1_no_historical_inferences",
+  "timestamp_utc": "2026-12-22T15:31:17.630243+00:00",
+  "environment": {
+    "python": "3.14.3",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "rdflib": "7.2.1",
+    "owlready2": "0.46",
+    "morph_kgc": "2.10.0"
+  },
+  "configuration": {
+    "stripped_predicates": [
+      "hasSpecificCriticality",
+      "matchedJob"
+    ],
+    "retained_static_predicates": [
+      "isVeryImportantFor",
+      "isImportantFor",
+      "isSomewhatImportantFor",
+      "isLessImportantFor"
+    ],
+    "lines_stripped_per_source": 364,
+    "pellet_java_memory_mb": 4096,
+    "infer_property_values": true,
+    "infer_data_property_values": true,
+    "dss_numerical_tolerance": 1e-06,
+    "source_sql": "experiments/rq1/data/reference_workers.sql",
+    "clean_base_ontology": "experiments/rq1/ontologies/no_historical_inferences/Rientra_base_no_reference_no_hist.rdf",
+    "clean_reference_ontology": "experiments/rq1/ontologies/no_historical_inferences/reference_source_no_hist.rdf"
+  },
+  "timings_s": {
+    "t_strip_s": 1.579,
+    "t_etl_s": 3.5447,
+    "t_asserted_s": 1.6812,
+    "t_pellet_ref_s": 26.4613,
+    "t_pellet_etl_s": 26.3442,
+    "t_counts_s": 8.6887,
+    "t_inference_s": 1.8878,
+    "t_dss_s": 100.4305,
+    "t_total_s": 170.766
+  },
+  "errors": [],
+  "status": "SUCCESS"
+}

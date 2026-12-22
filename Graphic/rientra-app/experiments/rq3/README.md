@@ -47,10 +47,14 @@ Following the hardcoding inventory ([`hardcoding_inventory.md`](hardcoding_inven
 ```text
 experiments/rq3/
 ├── README.md                   # This experimental documentation
-├── evaluate_rq3.py             # Step 3.6: Automated evaluation & SPARQL validation runner
 ├── hardcoding_inventory.md     # Step 3.1: Systematic inventory of hardcoded logic
 ├── second_case_selection.md    # Step 3.4: Domain description & data provenance
-├── rq3_results.csv             # Step 3.6: Output query evaluation results
+├── results/                    # Output evaluation and metrics CSVs
+│   ├── rq3_results.csv         # Step 3.6: Output query evaluation results
+│   ├── rq3_health_conditions_codes.csv # Clinical ICD-10 / ICF input codes breakdown
+│   └── adapter_metrics.csv     # Quantitative LOC, R2RML TriplesMap, SQL view & validation metrics
+├── scripts/                    # Evaluation runner scripts
+│   └── evaluate_rq3.py         # Step 3.6: Automated evaluation & SPARQL validation runner
 └── case2/                      # Case Study 2 implementation artifacts
     ├── occupational_disease_mapping.ttl  # R2RML mappings
     ├── database/               # Relational SQL input and SQLite database
@@ -95,8 +99,9 @@ The 5 reference queries evaluate structural, diagnostic, and numerical propertie
 Execute the automated evaluation runner from the project root:
 
 ```bash
-./python-service/.venv/bin/python experiments/rq3/evaluate_rq3.py
+./python-service/.venv/bin/python experiments/rq3/scripts/evaluate_rq3.py
 ```
 
 Outputs are automatically saved to:
-- [`rq3_results.csv`](rq3_results.csv)
+- [`results/rq3_results.csv`](results/rq3_results.csv) (query evaluation summary)
+- [`results/rq3_health_conditions_codes.csv`](results/rq3_health_conditions_codes.csv) & [`results/adapter_metrics.csv`](results/adapter_metrics.csv)

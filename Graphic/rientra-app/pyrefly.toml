@@ -6,5 +6,6 @@ search-path = [
     ".",
     "python-service",
     "experiments/rq1/scripts",
-    "experiments/rq2"
+    "experiments/rq2",
+    "experiments/rq2/scripts"
 ]

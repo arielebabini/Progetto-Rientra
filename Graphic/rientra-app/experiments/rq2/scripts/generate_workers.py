@@ -17,7 +17,7 @@ Outputs:
   - SQLite databases: experiments/rq2/data/workers_{N}.db
 
 Usage:
-  ./python-service/.venv/bin/python experiments/rq2/generate_workers.py
+  ./python-service/.venv/bin/python experiments/rq2/scripts/generate_workers.py
 ==============================================================================
 """
 
@@ -31,10 +31,11 @@ from typing import Any, Dict, List, Tuple
 
 # Path resolution
 SCRIPT_DIR = Path(__file__).resolve().parent
-EXPERIMENTS_DIR = SCRIPT_DIR.parent
+RQ2_DIR = SCRIPT_DIR.parent
+EXPERIMENTS_DIR = RQ2_DIR.parent
 PROJECT_ROOT = EXPERIMENTS_DIR.parent
 RQ1_DATA_SQL = EXPERIMENTS_DIR / "rq1" / "data" / "reference_workers.sql"
-DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "data"
+DEFAULT_OUTPUT_DIR = RQ2_DIR / "data"
 
 DEFAULT_SIZES = [1, 5, 10, 20, 50, 100]
 DEFAULT_SEED = 42

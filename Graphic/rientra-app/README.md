@@ -58,9 +58,9 @@ rientra-app/
 │   ├── rq1/                # RQ1: Pipeline materialisation & reasoning fidelity
 │   ├── rq2/                # RQ2: Computational scalability & saturation boundary (N_max = 26)
 │   ├── rq3/                # RQ3: Domain generalizability on second clinical case study
+│   ├── negative_controls/  # Negative controls: controlled RDF/DSS mutation detection tests
 │   ├── robustness/         # Input robustness suite (12 error categories, 100% rejection)
-│   ├── results/            # Aggregated experimental CSV datasets
-│   └── PAPER_DELIVERY_CHECKLIST.pdf # Master technical documentation deliverable
+│   └── results/            # Aggregated experimental CSV datasets
 ├── package.json            # Node.js dependencies and lifecycle scripts
 ├── vite.config.ts          # Vite bundler configuration
 └── start.sh                # Quick-start launch script
@@ -119,7 +119,7 @@ python3 experiments/rq1/run_all_rq1.py
 python3 experiments/rq2/run_all_rq2.py
 
 # Execute RQ3 Generalizability Evaluation on Case Study 2 (5 reference SPARQL queries)
-python3 experiments/rq3/evaluate_rq3.py
+python3 experiments/rq3/scripts/evaluate_rq3.py
 
 # Execute Input Robustness & Ontology Integrity Suite (12 mutated inputs)
 python3 experiments/robustness/test_robustness.py

@@ -11,24 +11,32 @@ experiments/
 ├── README.md               # Overview and experimental protocol
 ├── base/                   # Baseline artifacts (frozen ontology & environment specs)
 │   ├── Rientra_base.rdf    # Master frozen baseline ontology (30,898 triples)
+│   ├── swrl_rules_complete.md # Complete 13 SWRL rules extracted from Rientra_base.rdf
 │   └── environment.txt     # Exact versions of Python, Java, RDFLib, Owlready2, Morph-KGC, Pellet
 ├── rq1/                    # RQ1: Validation experiment artifacts & scripts
 │   ├── README.md           # RQ1 protocol, provenance note, and benchmark details
-│   ├── ontologies/         # Baseline, reference, materialised, and reasoned RDF models
+│   ├── README_NO_HIST.md   # Integrative RQ1 run stripped of historical worker inferences
+│   ├── ontologies/         # Baseline, reference, materialised, and reasoned RDF models (+ no_historical_inferences/)
 │   ├── data/               # Reference relational SQL dataset and targets JSON
-│   ├── results/            # Local comparison results (CSV)
-│   ├── scripts/            # Modular evaluation and comparison scripts
+│   ├── results/            # Local comparison results (original CSVs + no_historical_inferences/)
+│   ├── scripts/            # Modular evaluation and comparison scripts (+ no_historical_inferences/)
 │   └── run_all_rq1.py      # Master pipeline orchestrator (One-Click runner)
 ├── rq2/                    # RQ2: Scalability and runtime performance benchmarks
 │   ├── README.md           # RQ2 protocol, benchmark metrics, and N_max declaration
+│   ├── README_ISOLATED.md  # Integrative isolated per-worker reasoning benchmark (up to N=100)
 │   ├── data/               # Relational SQL datasets and SQLite DBs (N=1..100)
-│   ├── benchmark.py        # Scalability benchmark suite (5 repetitions per N)
-│   ├── find_exact_nmax.py  # Step-by-step saturation boundary search (N=21..27)
+│   ├── results/            # Scalability CSVs, figures (+ isolated_per_worker/)
+│   ├── scripts/            # Step scripts (benchmark.py, find_exact_nmax.py, ...) + isolated_per_worker/
 │   └── run_all_rq2.py      # Master RQ2 runner
 ├── rq3/                    # RQ3: Generalizability and pipeline reusability on second case study
 │   ├── README.md           # RQ3 protocol, refactoring analysis, and query pass metrics
 │   ├── case2/              # Second case study (Occupational Diseases & Impairments)
-│   └── evaluate_rq3.py     # Automated evaluation on 5 reference SPARQL queries
+│   ├── results/            # Query results (rq3_results.csv), code tables & adapter_metrics.csv
+│   └── scripts/            # Evaluation scripts (evaluate_rq3.py)
+├── negative_controls/      # Negative controls: controlled RDF/DSS mutation detection suite
+│   ├── README.md           # Protocol and controlled mutation descriptions
+│   ├── run_negative_controls.py # Automated negative-control benchmark runner
+│   └── results/            # Saved summary & per-pair DSS diff CSVs
 ├── robustness/             # Input robustness & ontology integrity test suite (Step 7)
 │   ├── README.md           # Robustness taxonomy (12 categories) & integrity protocol
 │   ├── invalid_inputs/     # Mutated SQL inputs with injected domain/schema errors

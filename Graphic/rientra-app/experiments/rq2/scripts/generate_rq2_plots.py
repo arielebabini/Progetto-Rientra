@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-experiments/rq2/generate_rq2_plots.py
+experiments/rq2/scripts/generate_rq2_plots.py
 ─────────────────────────────────────
 Generates publication-quality figures for Research Question 2 (RQ2):
   1. Main Mandatory Figure: Execution Time (ETL vs Pellet Reasoning) with Median ± IQR.
@@ -9,8 +9,8 @@ Generates publication-quality figures for Research Question 2 (RQ2):
      demonstrating linear ETL scaling vs Pellet combinatorial saturation.
 
 Outputs saved in:
-  - experiments/rq2/results/fig_rq2_execution_time.png (and .pdf)
-  - experiments/rq2/results/fig_rq2_kb_growth.png (and .pdf)
+  - experiments/rq2/results/figures/fig_rq2_execution_time.png (and .pdf)
+  - experiments/rq2/results/figures/fig_rq2_kb_growth.png (and .pdf)
 """
 
 from __future__ import annotations
@@ -34,7 +34,10 @@ plt.rcParams.update({
     "savefig.bbox": "tight",
 })
 
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+RQ2_DIR = Path(__file__).resolve().parent.parent
+RESULTS_DIR = RQ2_DIR / "results"
+FIGURES_DIR = RESULTS_DIR / "figures"
+FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 SCALABILITY_CSV = RESULTS_DIR / "rq2_scalability.csv"
 REPS_26_27_CSV = RESULTS_DIR / "rq2_n26_n27_5runs.csv"
 
@@ -179,8 +182,8 @@ ax.grid(True, linestyle=":", alpha=0.6, zorder=0)
 # Place legend in upper-right to leave plenty of room on the left
 ax.legend(loc="upper right", framealpha=0.95, facecolor="#ffffff", edgecolor="#cbd5e1")
 
-fig1_png = RESULTS_DIR / "fig_rq2_execution_time.png"
-fig1_pdf = RESULTS_DIR / "fig_rq2_execution_time.pdf"
+fig1_png = FIGURES_DIR / "fig_rq2_execution_time.png"
+fig1_pdf = FIGURES_DIR / "fig_rq2_execution_time.pdf"
 plt.savefig(fig1_png)
 plt.savefig(fig1_pdf)
 plt.close(fig)
@@ -249,8 +252,8 @@ ax.grid(True, linestyle=":", alpha=0.6, zorder=0)
 # Legend placed in lower-right where there is huge empty space below the linear curve
 ax.legend(loc="lower right", framealpha=0.95, facecolor="#ffffff", edgecolor="#cbd5e1")
 
-fig2_png = RESULTS_DIR / "fig_rq2_kb_growth.png"
-fig2_pdf = RESULTS_DIR / "fig_rq2_kb_growth.pdf"
+fig2_png = FIGURES_DIR / "fig_rq2_kb_growth.png"
+fig2_pdf = FIGURES_DIR / "fig_rq2_kb_growth.pdf"
 plt.savefig(fig2_png)
 plt.savefig(fig2_pdf)
 plt.close(fig)

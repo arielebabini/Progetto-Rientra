@@ -24,7 +24,7 @@ Repetitions & Statistics:
       * rq2_scalability_summary.csv (aggregated statistics table per N)
 
 Usage:
-  ./python-service/.venv/bin/python experiments/rq2/benchmark.py [--sizes 1 5 10 20 50 100] [--repetitions 5]
+  ./python-service/.venv/bin/python experiments/rq2/scripts/benchmark.py [--sizes 1 5 10 20 50 100] [--repetitions 5]
 ==============================================================================
 """
 
@@ -52,13 +52,14 @@ for log_name in ["morph_kgc", "rdflib", "owlready2", "urllib3"]:
 
 # Path resolution
 SCRIPT_DIR = Path(__file__).resolve().parent
-EXPERIMENTS_DIR = SCRIPT_DIR.parent
+RQ2_DIR = SCRIPT_DIR.parent
+EXPERIMENTS_DIR = RQ2_DIR.parent
 PROJECT_ROOT = EXPERIMENTS_DIR.parent
 PYTHON_SERVICE_DIR = PROJECT_ROOT / "python-service"
 BASE_ONTOLOGY_PATH = EXPERIMENTS_DIR / "base" / "Rientra_base.rdf"
 MAPPING_PATH = PYTHON_SERVICE_DIR / "import_workers" / "rientra_mapping.ttl"
-DATA_DIR = SCRIPT_DIR / "data"
-RESULTS_DIR = SCRIPT_DIR / "results"
+DATA_DIR = RQ2_DIR / "data"
+RESULTS_DIR = RQ2_DIR / "results"
 GLOBAL_RESULTS_DIR = EXPERIMENTS_DIR / "results"
 
 if str(PYTHON_SERVICE_DIR) not in sys.path:
@@ -71,7 +72,7 @@ try:
     import import_workers.importer as imp
 except ImportError as err:
     print(f"[ERROR] Required dependencies missing: {err}")
-    print("Please run using: ./python-service/.venv/bin/python experiments/rq2/benchmark.py")
+    print("Please run using: ./python-service/.venv/bin/python experiments/rq2/scripts/benchmark.py")
     sys.exit(1)
 
 # Default benchmarking parameters
@@ -573,8 +574,7 @@ def main() -> None:
 
     overall_elapsed = time.perf_counter() - overall_start
 
-    # Export CSVs to local rq2 and global results directories
-    export_csv_results(raw_runs, summaries, SCRIPT_DIR)
+    # Export CSVs to local rq2/results and global results directories
     export_csv_results(raw_runs, summaries, RESULTS_DIR)
     export_csv_results(raw_runs, summaries, GLOBAL_RESULTS_DIR)
 
@@ -582,8 +582,8 @@ def main() -> None:
     print_summary_table(summaries)
 
     print(f"✓ All benchmarks completed in {overall_elapsed:.2f} seconds ({overall_elapsed / 60:.2f} minutes).")
-    print(f"✓ Raw benchmark records saved to    : {SCRIPT_DIR / 'rq2_scalability.csv'}")
-    print(f"✓ Statistical summaries saved to    : {SCRIPT_DIR / 'rq2_scalability_summary.csv'}")
+    print(f"✓ Raw benchmark records saved to    : {RESULTS_DIR / 'rq2_scalability.csv'}")
+    print(f"✓ Statistical summaries saved to    : {RESULTS_DIR / 'rq2_scalability_summary.csv'}")
     print("=" * 82 + "\n")
 
 

@@ -1,0 +1,4 @@
+workload,workers_total,workers_succeeded,workers_failed,total_matches_evaluated,wall_clock_total_s,sum_t_etl_s,sum_t_pellet_s,sum_t_query_s,sum_t_worker_total_s,median_t_etl_s,median_t_pellet_s,mean_t_pellet_s,min_t_pellet_s,max_t_pellet_s,median_t_query_s,median_t_worker_total_s,mean_t_worker_total_s,min_t_worker_total_s,max_t_worker_total_s,median_triples_pre,median_triples_post,median_inferred_triples
+4_original,4,4,0,144,27.9888,12.3858,13.7208,1.1993,27.9879,3.1066,3.4419,3.4302,3.3564,3.4806,0.3025,6.9837,6.997,6.9304,7.0901,29101,29106,4
+N_50,50,50,0,1800,347.7133,160.017,165.9099,13.1197,347.7066,3.1843,3.2581,3.3182,3.1273,3.9958,0.2574,6.8979,6.9541,6.6534,7.7633,29101,29114,10
+N_100,100,100,0,3600,705.1522,319.3581,342.402,26.0214,705.1384,3.0925,3.2761,3.424,3.0094,7.5293,0.2519,6.8523,7.0514,6.3568,11.8042,29101,29114,12

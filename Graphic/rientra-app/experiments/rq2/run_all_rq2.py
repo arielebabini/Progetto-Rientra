@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 
 RQ2_DIR = Path(__file__).resolve().parent
+SCRIPTS_DIR = RQ2_DIR / "scripts"
 PROJECT_ROOT = RQ2_DIR.parent.parent
 PYTHON_EXE = PROJECT_ROOT / "python-service" / ".venv" / "bin" / "python"
 if not PYTHON_EXE.exists():
@@ -40,7 +41,7 @@ STEPS = [
     {
         "id": "2.1",
         "name": "Dataset Generation (N in {1, 5, 10, 20, 50, 100})",
-        "script": RQ2_DIR / "generate_workers.py",
+        "script": SCRIPTS_DIR / "generate_workers.py",
         "default_args": [],
         "artifacts": [
             "data/workers_1.sql",
@@ -54,18 +55,16 @@ STEPS = [
     {
         "id": "2.2",
         "name": "Test Isolation & Non-Accumulation Harness",
-        "script": RQ2_DIR / "verify_step2_2.py",
+        "script": SCRIPTS_DIR / "verify_step2_2.py",
         "default_args": ["--all"],
         "artifacts": [],
     },
     {
         "id": "2.3-2.4",
         "name": "Scalability Benchmark Suite (5 Repetitions)",
-        "script": RQ2_DIR / "benchmark.py",
+        "script": SCRIPTS_DIR / "benchmark.py",
         "default_args": ["--sizes", "1", "5", "10", "20", "50", "100", "--repetitions", "5"],
         "artifacts": [
-            "rq2_scalability.csv",
-            "rq2_scalability_summary.csv",
             "results/rq2_scalability.csv",
             "results/rq2_scalability_summary.csv",
         ],

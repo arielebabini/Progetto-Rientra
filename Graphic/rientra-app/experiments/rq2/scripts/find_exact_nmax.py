@@ -17,10 +17,10 @@ Methodology:
   3. Outputs:
      - Exact N_max (last successful dimension before saturation).
      - Exact N_fail (first dimension that saturated heap).
-     - Execution records saved to experiments/rq2/nmax_search_results.csv.
+     - Execution records saved to experiments/rq2/results/nmax_search_results.csv.
 
 Usage:
-  ./python-service/.venv/bin/python experiments/rq2/find_exact_nmax.py [--start 21] [--max 50] [--memory 10240]
+  ./python-service/.venv/bin/python experiments/rq2/scripts/find_exact_nmax.py [--start 21] [--max 50] [--memory 10240]
 ==============================================================================
 """
 
@@ -46,9 +46,12 @@ for log_name in ["morph_kgc", "rdflib", "owlready2", "urllib3"]:
     logging.getLogger(log_name).setLevel(logging.WARNING)
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-EXPERIMENTS_DIR = SCRIPT_DIR.parent
+RQ2_DIR = SCRIPT_DIR.parent
+EXPERIMENTS_DIR = RQ2_DIR.parent
 PROJECT_ROOT = EXPERIMENTS_DIR.parent
 PYTHON_SERVICE_DIR = PROJECT_ROOT / "python-service"
+RESULTS_DIR = RQ2_DIR / "results"
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 BASE_ONTOLOGY_PATH = EXPERIMENTS_DIR / "base" / "Rientra_base.rdf"
 MAPPING_PATH = PYTHON_SERVICE_DIR / "import_workers" / "rientra_mapping.ttl"
 RQ1_DATA_SQL = EXPERIMENTS_DIR / "rq1" / "data" / "reference_workers.sql"
@@ -66,7 +69,7 @@ try:
     try:
         from generate_workers import load_reference_templates, generate_dataset_for_n, render_sql, write_sqlite_db
     except ImportError:
-        from experiments.rq2.generate_workers import (  # type: ignore[no-redef]
+        from experiments.rq2.scripts.generate_workers import (  # type: ignore[no-redef]
             load_reference_templates,
             generate_dataset_for_n,
             render_sql,
@@ -307,7 +310,7 @@ def main():
     total_search_time = time.perf_counter() - search_start
 
     # Export results to CSV
-    csv_path = SCRIPT_DIR / "nmax_search_results.csv"
+    csv_path = RESULTS_DIR / "nmax_search_results.csv"
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         fieldnames = [
             "dimension_N", "total_workers", "icf_descriptors", "job_evaluations",

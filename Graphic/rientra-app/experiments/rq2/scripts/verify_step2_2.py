@@ -19,7 +19,7 @@ Outputs:
   Detailed console report and validation log.
 
 Usage:
-  ./python-service/.venv/bin/python experiments/rq2/verify_step2_2.py [--sizes 1 5 10]
+  ./python-service/.venv/bin/python experiments/rq2/scripts/verify_step2_2.py [--sizes 1 5 10]
 ==============================================================================
 """
 
@@ -35,12 +35,13 @@ from typing import Any, Dict, List
 
 # Path resolution
 SCRIPT_DIR = Path(__file__).resolve().parent
-EXPERIMENTS_DIR = SCRIPT_DIR.parent
+RQ2_DIR = SCRIPT_DIR.parent
+EXPERIMENTS_DIR = RQ2_DIR.parent
 PROJECT_ROOT = EXPERIMENTS_DIR.parent
 PYTHON_SERVICE_DIR = PROJECT_ROOT / "python-service"
 BASE_ONTOLOGY_PATH = EXPERIMENTS_DIR / "base" / "Rientra_base.rdf"
 MAPPING_PATH = PYTHON_SERVICE_DIR / "import_workers" / "rientra_mapping.ttl"
-DATA_DIR = SCRIPT_DIR / "data"
+DATA_DIR = RQ2_DIR / "data"
 
 # Ensure python-service is on sys.path
 if str(PYTHON_SERVICE_DIR) not in sys.path:

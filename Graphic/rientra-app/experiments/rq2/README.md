@@ -30,8 +30,8 @@ The benchmark measures individual execution times for each core phase of the pip
 - **Repetitions**: Every dimension is evaluated across **5 independent repetitions** on identical hardware.
 - **Metrics Computed**: Median, Interquartile Range (IQR = $Q_3 - Q_1$), Mean, Standard Deviation, Min, Max.
 - **Output Artifacts**:
-  - Raw Trial Records: [`rq2_scalability.csv`](rq2_scalability.csv)
-  - Statistical Summary: [`rq2_scalability_summary.csv`](rq2_scalability_summary.csv)
+  - Raw Trial Records: [`results/rq2_scalability.csv`](results/rq2_scalability.csv)
+  - Statistical Summary: [`results/rq2_scalability_summary.csv`](results/rq2_scalability_summary.csv)
 
 ---
 
@@ -40,14 +40,8 @@ The benchmark measures individual execution times for each core phase of the pip
 ```text
 experiments/rq2/
 ├── README.md                   # This experimental documentation & N_max declaration
+├── README_ISOLATED.md          # Integrative isolated per-worker reasoning benchmark
 ├── run_all_rq2.py              # Master pipeline orchestrator (One-Click runner)
-├── benchmark.py                # Steps 2.3 & 2.4: Timed benchmark runner (5 repetitions)
-├── generate_workers.py         # Step 2.1: Reproducible worker dataset generator
-├── verify_step2_2.py           # Step 2.2: Test isolation & non-accumulation harness
-├── find_exact_nmax.py          # Step 2.5: Exact Nmax saturation boundary search (step = 1)
-├── rq2_scalability.csv         # Raw benchmark records (30 trials)
-├── rq2_scalability_summary.csv # Statistical aggregation per N (Median, IQR, Mean, Std)
-├── nmax_search_results.csv     # Step 2.5: Detailed sequential boundary search results
 ├── data/                       # Generated SQLite databases & SQL scripts (N=1..100)
 │   ├── workers_1.sql   / workers_1.db
 │   ├── workers_5.sql   / workers_5.db
@@ -55,9 +49,23 @@ experiments/rq2/
 │   ├── workers_20.sql  / workers_20.db
 │   ├── workers_50.sql  / workers_50.db
 │   └── workers_100.sql / workers_100.db
-└── results/                    # Mirrored CSV outputs for local archival
-    ├── rq2_scalability.csv
-    └── rq2_scalability_summary.csv
+├── results/                    # Benchmark CSV outputs, figures & isolated benchmark subfolder
+│   ├── rq2_scalability.csv
+│   ├── rq2_scalability_summary.csv
+│   ├── nmax_search_results.csv
+│   ├── rq2_n26_n27_5runs.csv
+│   ├── figures/
+│   │   ├── fig_rq2_execution_time.png / .pdf
+│   │   └── fig_rq2_kb_growth.png      / .pdf
+│   └── isolated_per_worker/    # Per-worker isolated reasoning benchmark outputs (+ figures/)
+└── scripts/                    # Modular execution, plotting, and boundary search scripts
+    ├── generate_workers.py     # Step 2.1: Reproducible worker dataset generator
+    ├── verify_step2_2.py       # Step 2.2: Test isolation & non-accumulation harness
+    ├── benchmark.py            # Steps 2.3 & 2.4: Timed benchmark runner (5 repetitions)
+    ├── find_exact_nmax.py      # Step 2.5: Exact Nmax saturation boundary search (step = 1)
+    ├── test_n26_n27_reps.py    # 5-run replication around saturation boundary (N=26, 27)
+    ├── generate_rq2_plots.py   # Publication figure generator (monolithic)
+    └── isolated_per_worker/    # Integrative per-worker isolated scripts & plotting
 ```
 
 ### Artifact Details
@@ -66,14 +74,14 @@ experiments/rq2/
 | :--- | :--- | :--- | :--- |
 | `data/workers_{1..100}.sql` | Deterministic relational SQL worker profiles | $N \in \{1, 5, 10, 20, 50, 100\}$ | Generated (`seed=42`) |
 | `data/workers_{1..100}.db` | Pre-compiled SQLite databases for Morph-KGC | $N \in \{1, 5, 10, 20, 50, 100\}$ | Indexed & Validated |
-| `generate_workers.py` | Relational worker generator with canonical seed | Step 2.1 | Verified |
-| `verify_step2_2.py` | Ephemeral test isolation and non-accumulation suite | Step 2.2 | 100% PASS across all $N$ |
-| `benchmark.py` | High-precision multi-phase timer suite (5 repetitions) | Steps 2.3 & 2.4 | 30 trials executed |
-| `find_exact_nmax.py` | Step-by-step saturation boundary search (step = 1) | Step 2.5 | $N_{max}=26, N_{fail}=27$ |
+| `scripts/generate_workers.py` | Relational worker generator with canonical seed | Step 2.1 | Verified |
+| `scripts/verify_step2_2.py` | Ephemeral test isolation and non-accumulation suite | Step 2.2 | 100% PASS across all $N$ |
+| `scripts/benchmark.py` | High-precision multi-phase timer suite (5 repetitions) | Steps 2.3 & 2.4 | 30 trials executed |
+| `scripts/find_exact_nmax.py` | Step-by-step saturation boundary search (step = 1) | Step 2.5 | $N_{max}=26, N_{fail}=27$ |
 | `run_all_rq2.py` | Master one-click orchestrator for Steps 2.1 – 2.5 | Master Runner | Complete |
-| `rq2_scalability.csv` | Raw timing measurements per phase and trial | 30 rows $\times$ 15 columns | Complete |
-| `rq2_scalability_summary.csv` | Robust statistical aggregations (Median, IQR, Mean, Std) | 6 rows ($N=1..100$) | Complete |
-| `nmax_search_results.csv` | Sequential boundary search records ($N=21 \dots 27$) | Step 2.5 | Complete |
+| `results/rq2_scalability.csv` | Raw timing measurements per phase and trial | 30 rows $\times$ 15 columns | Complete |
+| `results/rq2_scalability_summary.csv` | Robust statistical aggregations (Median, IQR, Mean, Std) | 6 rows ($N=1..100$) | Complete |
+| `results/nmax_search_results.csv` | Sequential boundary search records ($N=21 \dots 27$) | Step 2.5 | Complete |
 
 ---
 
@@ -100,7 +108,7 @@ The table below presents the **Median $\pm$ IQR** across 5 independent runs for 
 - **Exact Saturation Threshold ($N_{fail}$)**: **$N = 27$ workers** ($31$ total in graph, 47,152 triples). At $N = 27$, Pellet's RETE network join token explosion exhausts the full 10,240 MB (10 GB) JVM heap, triggering `java.lang.OutOfMemoryError: Java heap space`.
 
 #### Sequential Boundary Search Progression ($N = 21 \dots 27$, step = 1):
-Detailed records exported in [`nmax_search_results.csv`](nmax_search_results.csv):
+Detailed records exported in [`results/nmax_search_results.csv`](results/nmax_search_results.csv):
 
 | $N$ (Added) | Total Workers | Triples Pre-Pellet | $t_{morph}$ (s) | $t_{pellet}$ (s) | $t_{total}$ (s) | Status |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -148,14 +156,14 @@ Each step can also be run independently:
 
 ```bash
 # Step 2.1: Deterministic Synthetic Dataset Generation
-./python-service/.venv/bin/python experiments/rq2/generate_workers.py
+./python-service/.venv/bin/python experiments/rq2/scripts/generate_workers.py
 
 # Step 2.2: Verify Test Isolation and Non-Accumulation Harness
-./python-service/.venv/bin/python experiments/rq2/verify_step2_2.py --all
+./python-service/.venv/bin/python experiments/rq2/scripts/verify_step2_2.py --all
 
 # Steps 2.3 & 2.4: Scalability Benchmark Suite (5 Repetitions)
-./python-service/.venv/bin/python experiments/rq2/benchmark.py --sizes 1 5 10 20 50 100 --repetitions 5
+./python-service/.venv/bin/python experiments/rq2/scripts/benchmark.py --sizes 1 5 10 20 50 100 --repetitions 5
 
 # Step 2.5: Exact Nmax Saturation Boundary Search (Step = 1)
-./python-service/.venv/bin/python experiments/rq2/find_exact_nmax.py --start 21 --max 45
+./python-service/.venv/bin/python experiments/rq2/scripts/find_exact_nmax.py --start 21 --max 45
 ```

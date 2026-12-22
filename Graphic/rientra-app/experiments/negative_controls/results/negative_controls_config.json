@@ -1,0 +1,68 @@
+{
+  "experiment": "negative_controls",
+  "timestamp_utc": "2026-12-22T15:28:24.761138+00:00",
+  "environment": {
+    "python": "3.14.3",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "rdflib": "7.2.1"
+  },
+  "configuration": {
+    "reference_source_rdf": "experiments/rq1/ontologies/reference_source.rdf",
+    "etl_source_rdf": "experiments/rq1/ontologies/Rientra_etl.rdf",
+    "reference_reasoned_rdf": "experiments/rq1/ontologies/reference_reasoned.rdf",
+    "etl_reasoned_rdf": "experiments/rq1/ontologies/etl_reasoned.rdf",
+    "dss_numerical_tolerance": 1e-06,
+    "workers_evaluated": [
+      "FrancaNeri",
+      "MarcoRossi",
+      "PaoloBianchi",
+      "SandraVerdi"
+    ],
+    "mutations": [
+      {
+        "test_id": "baseline_clean",
+        "description": "Unmodified graphs (sanity check)"
+      },
+      {
+        "test_id": "NC1_wrong_qualifier",
+        "description": "FrancaNeri b770 BFqual altered from 4 to 1"
+      },
+      {
+        "test_id": "NC2_wrong_icf_code",
+        "description": "FrancaNeri b770 involvesICFCode replaced with b9999"
+      },
+      {
+        "test_id": "NC3_missing_job_link",
+        "description": "Removed (FrancaNeri, isEvaluatedForJob, GemWorker)"
+      }
+    ]
+  },
+  "timings_s": {
+    "t_load_baseline_graphs_s": 3.4574,
+    "t_total_s": 5.7655,
+    "per_test_case": {
+      "baseline_clean": {
+        "t_asserted_s": 0.0089,
+        "t_dss_s": 0.1619,
+        "t_total_s": 0.5546
+      },
+      "NC1_wrong_qualifier": {
+        "t_asserted_s": 0.0086,
+        "t_dss_s": 0.1727,
+        "t_total_s": 0.4939
+      },
+      "NC2_wrong_icf_code": {
+        "t_asserted_s": 0.0086,
+        "t_dss_s": 0.1661,
+        "t_total_s": 0.6326
+      },
+      "NC3_missing_job_link": {
+        "t_asserted_s": 0.0085,
+        "t_dss_s": 0.1617,
+        "t_total_s": 0.6249
+      }
+    }
+  },
+  "errors": [],
+  "status": "SUCCESS"
+}

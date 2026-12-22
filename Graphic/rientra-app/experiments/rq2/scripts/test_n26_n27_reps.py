@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-experiments/rq2/test_n26_n27_reps.py
+experiments/rq2/scripts/test_n26_n27_reps.py
 ────────────────────────────────────
 Executes 5 independent runs for N=26 and N=27 to provide exact multi-run
 replication data for the critical saturation boundary (N_max -> N_fail).
@@ -22,13 +22,14 @@ from pathlib import Path
 
 # Paths
 SCRIPT_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = SCRIPT_DIR.parent.parent
+RQ2_DIR = SCRIPT_DIR.parent
+EXPERIMENTS_DIR = RQ2_DIR.parent
+PROJECT_ROOT = EXPERIMENTS_DIR.parent
 PYTHON_SERVICE_DIR = PROJECT_ROOT / "python-service"
-EXPERIMENTS_DIR = SCRIPT_DIR.parent
 BASE_ONTOLOGY_PATH = EXPERIMENTS_DIR / "base" / "Rientra_base.rdf"
 MAPPING_PATH = PYTHON_SERVICE_DIR / "import_workers" / "rientra_mapping.ttl"
 RQ1_DATA_SQL = EXPERIMENTS_DIR / "rq1" / "data" / "reference_workers.sql"
-OUT_CSV = SCRIPT_DIR / "results" / "rq2_n26_n27_5runs.csv"
+OUT_CSV = RQ2_DIR / "results" / "rq2_n26_n27_5runs.csv"
 
 if str(PYTHON_SERVICE_DIR) not in sys.path:
     sys.path.insert(0, str(PYTHON_SERVICE_DIR))

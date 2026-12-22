@@ -1,0 +1,20 @@
+component,file_path,metric_name,value,notes
+core_tier,python-service/semantic_etl/core/__init__.py,lines_of_code,23,Core package init (0 lines modified for RQ3)
+core_tier,python-service/semantic_etl/core/base_profile.py,lines_of_code,110,Abstract BaseProfile interface (0 lines modified for RQ3)
+core_tier,python-service/semantic_etl/core/models.py,lines_of_code,96,Shared dataclasses (0 lines modified for RQ3)
+core_tier,python-service/semantic_etl/core/pipeline.py,lines_of_code,226,Domain-agnostic orchestrator (0 lines modified for RQ3)
+core_tier,python-service/semantic_etl/core/r2rml_runner.py,lines_of_code,53,Morph-KGC runner (0 lines modified for RQ3)
+core_tier,python-service/semantic_etl/core/sqlite_engine.py,lines_of_code,48,In-memory SQLite engine (0 lines modified for RQ3)
+core_tier,python-service/semantic_etl/core/,core_total_loc,556,0 lines modified (0.0% core modification rate)
+adapter_tier,python-service/semantic_etl/profiles/occupational_disease/__init__.py,lines_of_code,25,Adapter package exports
+adapter_tier,python-service/semantic_etl/profiles/occupational_disease/constants.py,lines_of_code,41,Namespaces (NS_OCC / NS_ICF) and required tables/columns
+adapter_tier,python-service/semantic_etl/profiles/occupational_disease/mapping.py,lines_of_code,133,R2RML mapping generator
+adapter_tier,python-service/semantic_etl/profiles/occupational_disease/profile.py,lines_of_code,168,OccupationalDiseaseProfile(BaseProfile) implementation
+adapter_tier,python-service/semantic_etl/profiles/occupational_disease/serializer.py,lines_of_code,107,RDF/XML NamedIndividual serializer & updater
+adapter_tier,python-service/semantic_etl/profiles/occupational_disease/validator.py,lines_of_code,222,Schema/FK/domain validator (5 logical check groups / 12 checks)
+adapter_tier,python-service/semantic_etl/profiles/occupational_disease/views.py,lines_of_code,37,Pre-materialization counters (0 SQL CREATE VIEW statements)
+adapter_tier,python-service/semantic_etl/profiles/occupational_disease/,adapter_total_loc,733,Total Python LOC across 7 files
+r2rml_mapping,experiments/rq3/case2/occupational_disease_mapping.ttl,lines_of_code,101,5 R2RML TriplesMaps (WorkerMap/DiagnosisMap/WorkerDiagnosisMap/ImpairmentMap/DiagnosisImpairmentMap)
+r2rml_mapping,experiments/rq3/case2/occupational_disease_mapping.ttl,triples_maps_count,5,Maps directly to physical SQLite tables
+sql_views,python-service/semantic_etl/profiles/occupational_disease/views.py,sql_views_count,0,No SQL CREATE VIEW required
+validation,python-service/semantic_etl/profiles/occupational_disease/validator.py,validation_check_groups,5,4 required tables; 13 columns; worker uniqueness/names; diagnosis FK & disease; impairment FK & qualifier [0..4]

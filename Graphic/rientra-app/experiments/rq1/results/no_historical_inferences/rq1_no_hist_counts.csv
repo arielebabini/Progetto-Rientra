@@ -1,0 +1,11 @@
+variant,stage,file,total_triples,non_swrl_asserted_triples,swrl_inferred_total,isVeryImportantFor,isImportantFor,isSomewhatImportantFor,isLessImportantFor,hasSpecificCriticality,matchedJob,job_subsumption_count,hc_subsumption_count
+original_with_hist,0_base_stripped_workers,Rientra_base_no_reference.rdf,28489,25351,3138,116,820,984,854,328,36,29,0
+original_with_hist,1_ref_pre_reasoning,reference_source.rdf,30898,27760,3138,116,820,984,854,328,36,29,4
+original_with_hist,1_etl_pre_reasoning,Rientra_etl.rdf,30900,27762,3138,116,820,984,854,328,36,29,4
+original_with_hist,2_ref_post_reasoning,reference_reasoned.rdf,30904,27760,3144,116,820,984,854,334,36,29,4
+original_with_hist,2_etl_post_reasoning,etl_reasoned.rdf,30906,27762,3144,116,820,984,854,334,36,29,4
+clean_no_hist,0_base_stripped_workers,Rientra_base_no_reference_no_hist.rdf,28125,25351,2774,116,820,984,854,0,0,29,0
+clean_no_hist,1_ref_pre_reasoning,reference_source_no_hist.rdf,30534,27760,2774,116,820,984,854,0,0,29,4
+clean_no_hist,1_etl_pre_reasoning,Rientra_etl_no_hist.rdf,30536,27762,2774,116,820,984,854,0,0,29,4
+clean_no_hist,2_ref_post_reasoning,reference_reasoned_no_hist.rdf,30722,27760,2962,116,820,984,854,152,36,29,4
+clean_no_hist,2_etl_post_reasoning,etl_reasoned_no_hist.rdf,30724,27762,2962,116,820,984,854,152,36,29,4

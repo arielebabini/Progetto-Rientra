@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-experiments/rq3/evaluate_rq3.py
-───────────────────────────────
+experiments/rq3/scripts/evaluate_rq3.py
+───────────────────────────────────────
 Executes Step 3.6 of Research Question 3:
 1. Runs the SemanticETLPipeline on Case Study 2 (Occupational Diseases & Impairments).
 2. Executes the 5 reference SPARQL queries against the generated Knowledge Base.
 3. Compares actual results against expected ground truth row-by-row.
-4. Generates rq3_results.csv with 100% Query Pass Rate.
+4. Generates results/rq3_results.csv with 100% Query Pass Rate.
 """
 
 from __future__ import annotations
@@ -18,7 +18,11 @@ import sys
 from pathlib import Path
 
 # Setup paths
-RQ3_DIR = Path(__file__).resolve().parent
+SCRIPT_DIR = Path(__file__).resolve().parent
+RQ3_DIR = SCRIPT_DIR.parent
+RESULTS_DIR = RQ3_DIR / "results"
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+GLOBAL_RESULTS_DIR = RQ3_DIR.parent / "results"
 PROJECT_ROOT = RQ3_DIR.parent.parent
 PYTHON_SERVICE_DIR = PROJECT_ROOT / "python-service"
 if str(PYTHON_SERVICE_DIR) not in sys.path:
@@ -140,9 +144,9 @@ def main() -> None:
     print(f"  Query Pass Rate: {pass_rate:.1f}%")
     print("-" * 78)
 
-    # Save CSV in both experiments/rq3 and workspace root
-    out_csv = RQ3_DIR / "rq3_results.csv"
-    root_csv = PROJECT_ROOT / "rq3_results.csv"
+    # Save CSV in both experiments/rq3/results and experiments/results
+    out_csv = RESULTS_DIR / "rq3_results.csv"
+    global_csv = GLOBAL_RESULTS_DIR / "rq3_results.csv"
     fieldnames = [
         "query_id",
         "query_name",
@@ -154,13 +158,14 @@ def main() -> None:
         "status",
     ]
 
-    for p in [out_csv, root_csv]:
+    for p in [out_csv, global_csv]:
+        p.parent.mkdir(parents=True, exist_ok=True)
         with open(p, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
             writer.writerows(csv_rows)
 
-    print(f"\n✓ Saved results CSV to:\n  • {out_csv}\n  • {root_csv}\n")
+    print(f"\n✓ Saved results CSV to:\n  • {out_csv}\n  • {global_csv}\n")
 
 
 if __name__ == "__main__":
