@@ -26,27 +26,31 @@ The experiment directory is organized into modular subdirectories:
 
 ```text
 experiments/rq1/
+├── README.md                   # This documentation
+├── README_NO_HIST.md           # Integrative RQ1 run without historical worker inferences
+├── run_all_rq1.py              # Master pipeline orchestrator (One-Click runner)
 ├── ontologies/                 # Ontologies (Reference, Clean Base, ETL, Reasoned)
 │   ├── reference_source.rdf
 │   ├── Rientra_base_no_reference.rdf
 │   ├── Rientra_etl.rdf
 │   ├── reference_reasoned.rdf
-│   └── etl_reasoned.rdf
+│   ├── etl_reasoned.rdf
+│   └── no_historical_inferences/ # Clean copies stripped of 364 historical worker inferences
 ├── data/                       # Ground-truth relational data and evaluation targets
 │   ├── reference_workers.sql
 │   └── inference_targets.json
 ├── results/                    # Generated experimental metrics and CSV reports
 │   ├── rq1_asserted_results.csv
 │   ├── rq1_inference_results.csv
-│   └── rq1_dss_results.csv
-├── scripts/                    # Individual modular execution scripts
-│   ├── run_rq1_etl.py          # Step 1.5: Automated pipeline execution
-│   ├── compare_asserted.py     # Step 1.6: Asserted triples comparison
-│   ├── run_rq1_reasoning.py    # Step 1.8: Isolated Pellet reasoning
-│   ├── compare_inferences.py   # Step 1.9: Inferred properties evaluation
-│   └── compare_dss.py          # Step 1.10: DSS endpoints & decision engine comparison
-├── run_all_rq1.py              # Master pipeline orchestrator (One-Click runner)
-└── README.md                   # This documentation
+│   ├── rq1_dss_results.csv
+│   └── no_historical_inferences/ # Counts, asserted, inference & DSS outputs (no_hist)
+└── scripts/                    # Individual modular execution scripts
+    ├── run_rq1_etl.py          # Step 1.5: Automated pipeline execution
+    ├── compare_asserted.py     # Step 1.6: Asserted triples comparison
+    ├── run_rq1_reasoning.py    # Step 1.8: Isolated Pellet reasoning
+    ├── compare_inferences.py   # Step 1.9: Inferred properties evaluation
+    ├── compare_dss.py          # Step 1.10: DSS endpoints & decision engine comparison
+    └── no_historical_inferences/ # Integrative clean-baseline runner script
 ```
 
 ### Artifact Details
@@ -93,4 +97,11 @@ Each step can also be run independently from the `scripts/` directory:
 
 # Step 1.10: Compare DSS Endpoints & Decision Functions
 ./python-service/.venv/bin/python experiments/rq1/scripts/compare_dss.py
+```
+
+### 3. Integrative Experiment (Clean Baseline Without Historical Inferences)
+See [`README_NO_HIST.md`](README_NO_HIST.md) for the clean-baseline run after stripping the `364` historical worker assertions (`328` `hasSpecificCriticality` + `36` `matchedJob`) prior to ETL and Pellet reasoning:
+
+```bash
+./python-service/.venv/bin/python experiments/rq1/scripts/no_historical_inferences/run_rq1_no_historical_inferences.py
 ```

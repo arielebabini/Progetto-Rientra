@@ -167,3 +167,11 @@ Each step can also be run independently:
 # Step 2.5: Exact Nmax Saturation Boundary Search (Step = 1)
 ./python-service/.venv/bin/python experiments/rq2/scripts/find_exact_nmax.py --start 21 --max 45
 ```
+
+### 3. Integrative Experiment (Isolated Per-Worker Reasoning up to $N=100$)
+See [`README_ISOLATED.md`](README_ISOLATED.md) for the worker-partitioned execution validating 100% agreement (`144/144`) on the 4 original workers and linear scaling to `N=50` and `N=100` (`0` OOM failures), together with comparison plots:
+
+```bash
+./python-service/.venv/bin/python experiments/rq2/scripts/isolated_per_worker/run_rq2_isolated_per_worker.py --extend-sizes 50 100
+./python-service/.venv/bin/python experiments/rq2/scripts/isolated_per_worker/generate_rq2_isolated_plots.py
+```

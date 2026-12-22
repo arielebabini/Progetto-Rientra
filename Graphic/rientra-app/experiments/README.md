@@ -33,6 +33,7 @@ experiments/
 │   ├── case2/              # Second case study (Occupational Diseases & Impairments)
 │   ├── results/            # Query results (rq3_results.csv), code tables & adapter_metrics.csv
 │   └── scripts/            # Evaluation scripts (evaluate_rq3.py)
+├── figures/                # Architecture & ontology figures for publication (.png, .pdf, .svg)
 ├── negative_controls/      # Negative controls: controlled RDF/DSS mutation detection suite
 │   ├── README.md           # Protocol and controlled mutation descriptions
 │   ├── run_negative_controls.py # Automated negative-control benchmark runner
@@ -48,9 +49,10 @@ experiments/
 
 ## Research Questions Overview
 
-- **RQ1**: Evaluation of pipeline materialisation fidelity and SWRL task suitability reasoning accuracy compared against an independent ground truth.
-- **RQ2**: Computational scalability and execution time of Pellet reasoning and R2RML materialisation across scaling instance sizes.
-- **RQ3**: Generalizability and pipeline reusability on a distinct domain with $\le 5\%$ core modifications and 100% Query Pass Rate.
+- **RQ1**: Evaluation of pipeline materialisation fidelity and SWRL task suitability reasoning accuracy compared against an independent ground truth (plus clean-baseline validation without historical inferences in [`rq1/README_NO_HIST.md`](rq1/README_NO_HIST.md)).
+- **RQ2**: Computational scalability and execution time of Pellet reasoning and R2RML materialisation across scaling instance sizes (plus worker-isolated reasoning up to $N=100$ in [`rq2/README_ISOLATED.md`](rq2/README_ISOLATED.md)).
+- **RQ3**: Generalizability and pipeline reusability on a distinct domain with $\le 5\%$ core modifications (`0.0%` actual) and 100% Query Pass Rate.
+- **Negative Controls**: Controlled post-ETL mutation suite (`NC1`–`NC3`) verifying 100% detection sensitivity across asserted triples and DSS endpoints ([`negative_controls/README.md`](negative_controls/README.md)).
 - **Robustness**: Systematic rejection of malformed relational inputs with 100% ontology integrity preservation (pre/post SHA-256 match).
 
 ---
@@ -95,4 +97,5 @@ Detailed experimental protocols, metrics, and documentation are provided in [`rq
 - **Maximum Tested Dimension (ETL Pipeline)**: **$N = 100$ workers** (91,174 triples materialised in 2.84s).
 - **Exact Maximum Computable Dimension (Full DL Pipeline)**: **$N_{max} = 26$ workers** ($30$ total in graph, $t_{total} = 63.05$s, $t_{pellet} = 54.45$s).
 - **Exact Saturation Boundary**: **$N_{fail} = 27$ workers** ($31$ total in graph, 47,152 triples), where Pellet's RETE join evaluation exhausts 10 GB of JVM heap triggering `java.lang.OutOfMemoryError: Java heap space`. In contrast, the Morph-KGC ETL pipeline scales strictly linearly $\mathcal{O}(N)$ up to 100 workers.
+- **Worker-Isolated Mitigation**: Running ETL + Pellet + SPARQL strictly one worker at a time ([`rq2/README_ISOLATED.md`](rq2/README_ISOLATED.md)) eliminates graph accumulation (`~29,114` median triples/step) and scales linearly to **$N = 50$ (`347.71s`)** and **$N = 100$ (`705.15s`)** with `0` failures.
 

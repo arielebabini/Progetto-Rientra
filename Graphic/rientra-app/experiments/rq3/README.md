@@ -60,15 +60,16 @@ experiments/rq3/
     ├── database/               # Relational SQL input and SQLite database
     │   ├── occupational_diseases.sql
     │   └── occupational_diseases.db
-    ├── ontology/               # Base and materialised RDF ontologies
-    │   ├── occupational_disease_base.rdf
+    ├── ontology/               # Base, target, and materialised RDF/Turtle ontologies
+    │   ├── occupational_disease_base.rdf / .ttl
+    │   ├── occupational_disease_target.rdf / .ttl
     │   └── occupational_disease_etl.rdf
     └── queries/                # 5 reference SPARQL queries & expected results
-        ├── q1_diagnosed_diseases.sparql
-        ├── q2_musculoskeletal_workers.sparql
-        ├── q3_severe_impairments.sparql
-        ├── q4_auditory_impairments.sparql
-        ├── q5_worker_impairment_stats.sparql
+        ├── q1.rq               # Diagnosed Occupational Diseases per Worker
+        ├── q2.rq               # Workers with Musculoskeletal Disorders (M54.x)
+        ├── q3.rq               # Severe or Complete Impairments (qualifier >= 3)
+        ├── q4.rq               # Auditory & Hearing Impairments (H83.3)
+        ├── q5.rq               # Impairment Count & Average Qualifier per Worker
         └── expected_results.json
 ```
 
