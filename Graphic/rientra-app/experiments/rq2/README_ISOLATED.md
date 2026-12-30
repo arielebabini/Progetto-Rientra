@@ -10,17 +10,17 @@ This integrative experiment keeps all original RQ2 scripts and CSVs untouched an
 
 ## Phases Executed
 1. **Phase 1 (`4_original`)**: Concordance check on `FrancaNeri`, `MarcoRossi`, `PaoloBianchi`, `SandraVerdi` → **144/144** exact match vs monolithic RQ1 (`max_gcs_diff = 0.000000`, `max_aisa_diff = 0.000000`).
-2. **Phase 2 (`N_50`, `N_100`)**: Extended beyond the 31-worker monolithic wall using `data/workers_50.sql` and `data/workers_100.sql` → **50/50** and **100/100** `SUCCESS` (0 failures, 0 OOM, ~6.85–6.90s median per worker).
+2. **Phase 2 (`N_1`, `N_5`, `N_10`, `N_20`, `N_50`, `N_100`)**: Full benchmark across all standard RQ2 sizes (`data/workers_{1,5,10,20,50,100}.sql`) → **100% `SUCCESS`** across all sizes (`0` failures, `0` OOM, `~6.51–7.38s` median per worker; `7.38s`, `35.77s`, `67.67s`, `131.05s`, `347.71s`, `705.15s` wall-clock).
 
 ## How to Run
 ```bash
-./python-service/.venv/bin/python experiments/rq2/scripts/isolated_per_worker/run_rq2_isolated_per_worker.py --extend-sizes 50 100
+./python-service/.venv/bin/python experiments/rq2/scripts/isolated_per_worker/run_rq2_isolated_per_worker.py --extend-sizes 1 5 10 20 50 100
 ./python-service/.venv/bin/python experiments/rq2/scripts/isolated_per_worker/generate_rq2_isolated_plots.py
 ```
 
 ## Outputs (`results/isolated_per_worker/`)
 - [`results/isolated_per_worker/rq2_isolated_4orig_agreement.csv`](results/isolated_per_worker/rq2_isolated_4orig_agreement.csv): 144-pair comparison vs monolithic RQ1 ground truth.
-- [`results/isolated_per_worker/rq2_isolated_per_worker_runs.csv`](results/isolated_per_worker/rq2_isolated_per_worker_runs.csv): Per-worker execution log (154 rows: `4_original` + `N_50` + `N_100`), timings, triple counts pre/post Pellet, and status/errors.
+- [`results/isolated_per_worker/rq2_isolated_per_worker_runs.csv`](results/isolated_per_worker/rq2_isolated_per_worker_runs.csv): Per-worker execution log (190 rows: `4_original` + `N_1` + `N_5` + `N_10` + `N_20` + `N_50` + `N_100`), timings, triple counts pre/post Pellet, and status/errors.
 - [`results/isolated_per_worker/rq2_isolated_summary.csv`](results/isolated_per_worker/rq2_isolated_summary.csv): Aggregated workload statistics (wall-clock total, sums, medians, min/max).
 - [`results/isolated_per_worker/rq2_isolated_config.json`](results/isolated_per_worker/rq2_isolated_config.json): Full run configuration, environment versions, summary timings, and failure count.
 - [`results/isolated_per_worker/figures/fig_rq2_isolated_execution_time.png`](results/isolated_per_worker/figures/fig_rq2_isolated_execution_time.png) (`.pdf`): Execution time comparison (monolithic OOM vs isolated linear scaling + constant per-worker phase latency).

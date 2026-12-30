@@ -559,6 +559,16 @@ def main() -> None:
         all_runs = prev_runs + all_runs
         summaries = prev_summaries + summaries
 
+        def _workload_sort_key(w: str) -> tuple[int, int, str]:
+            if w == "4_original":
+                return (0, 4, w)
+            if w.startswith("N_") and w[2:].isdigit():
+                return (1, int(w[2:]), w)
+            return (2, 0, w)
+
+        all_runs.sort(key=lambda r: (_workload_sort_key(str(r["workload"])), int(r["worker_index"])))
+        summaries.sort(key=lambda s: _workload_sort_key(str(s["workload"])))
+
     with open(runs_csv, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(all_runs[0].keys()))
         writer.writeheader()

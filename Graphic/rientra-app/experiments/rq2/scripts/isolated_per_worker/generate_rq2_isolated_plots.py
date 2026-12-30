@@ -97,7 +97,15 @@ def load_isolated_data() -> tuple[dict[str, dict], dict[str, list[dict]]]:
             r = {k.strip(): (v.strip() if v else "") for k, v in raw_r.items()}
             summary[r["workload"]] = r
 
-    runs: dict[str, list[dict]] = {"4_original": [], "N_50": [], "N_100": []}
+    runs: dict[str, list[dict]] = {
+        "4_original": [],
+        "N_1": [],
+        "N_5": [],
+        "N_10": [],
+        "N_20": [],
+        "N_50": [],
+        "N_100": [],
+    }
     with open(ISOLATED_RUNS_CSV, mode="r", encoding="utf-8") as f:
         for raw_r in csv.DictReader(f):
             r = {k.strip(): (v.strip() if v else "") for k, v in raw_r.items()}
@@ -137,7 +145,14 @@ def main() -> None:
         [q3 - m for m, q3 in zip(mono_med, mono_q3)],
     ])
 
-    iso_workloads = [("4_original", 4), ("N_50", 50), ("N_100", 100)]
+    iso_workloads = [
+        ("N_1", 1),
+        ("N_5", 5),
+        ("N_10", 10),
+        ("N_20", 20),
+        ("N_50", 50),
+        ("N_100", 100),
+    ]
     n_iso = [n for _, n in iso_workloads]
     iso_wall = [float(iso_summary[w]["wall_clock_total_s"]) for w, _ in iso_workloads]
 
@@ -157,7 +172,7 @@ def main() -> None:
 
     ax1.annotate(
         f"$N_{{max}} = 26$\n({mono_med[-1]:.1f}s)",
-        xy=(26, mono_med[-1]), xytext=(13.5, 250),
+        xy=(26, mono_med[-1]), xytext=(48, 105),
         ha="center", va="center",
         arrowprops=dict(arrowstyle="->", color="#b91c1c", lw=1.4),
         fontweight="bold", color="#991b1b", fontsize=9,
@@ -165,9 +180,9 @@ def main() -> None:
         zorder=6,
     )
     for n_val, t_val, label_txt, offset_xy in [
-        (4, iso_wall[0], "N=4\n28.0s", (13, 115)),
-        (50, iso_wall[1], "N=50 (50/50 OK)\n347.7s (~5m 48s)", (52, 485)),
-        (100, iso_wall[2], "N=100 (100/100 OK)\n705.2s (~11m 45s)", (73, 625)),
+        (20, iso_wall[3], "N=20\n131.0s", (13.5, 295)),
+        (50, iso_wall[4], "N=50 (50/50 OK)\n347.7s (~5m 48s)", (52, 485)),
+        (100, iso_wall[5], "N=100 (100/100 OK)\n705.2s (~11m 45s)", (73, 625)),
     ]:
         ax1.annotate(
             label_txt,
@@ -189,7 +204,7 @@ def main() -> None:
 
     # Panel (b): Constant per-worker runtime breakdown
     x = np.arange(len(iso_workloads))
-    x_labels = ["4_original\n(N = 4)", "N_50\n(N = 50)", "N_100\n(N = 100)"]
+    x_labels = [f"N={n}" for _, n in iso_workloads]
     series_specs = [
         ("t_total", "Worker Total (Median ± IQR)", "-o", "#047857", "#6ee7b7"),
         ("t_pellet", "Pellet Reasoner (Median ± IQR)", "-s", "#b91c1c", "#fca5a5"),
@@ -212,19 +227,19 @@ def main() -> None:
         if key == "t_total":
             for xi, mi in zip(x, meds):
                 ax2.text(xi, mi + 0.48, f"{mi:.2f}s", ha="center", va="bottom",
-                         fontsize=9, fontweight="bold", color="#065f46")
+                         fontsize=8.3, fontweight="bold", color="#065f46")
         elif key == "t_pellet":
             for xi, mi in zip(x, meds):
-                ax2.text(xi, mi + 0.32, f"{mi:.2f}s", ha="center", va="bottom",
-                         fontsize=8.5, fontweight="bold", color="#991b1b")
+                ax2.text(xi, mi + 0.36, f"{mi:.2f}s", ha="center", va="bottom",
+                         fontsize=7.8, fontweight="bold", color="#991b1b")
 
     ax2.set_title("(b) Constant Per-Worker Phase Latency (Isolated Mode)", fontweight="bold", pad=10)
-    ax2.set_xlabel("Isolated Benchmark Workload")
+    ax2.set_xlabel("Isolated Benchmark Workload ($N$)")
     ax2.set_ylabel("Per-Worker Time (seconds)")
     ax2.set_xticks(x)
     ax2.set_xticklabels(x_labels)
-    ax2.set_xlim(-0.35, 2.35)
-    ax2.set_ylim(-0.3, 10.2)
+    ax2.set_xlim(-0.45, len(iso_workloads) - 0.55)
+    ax2.set_ylim(-0.3, 10.6)
     ax2.grid(True, linestyle=":", alpha=0.6, zorder=0)
     ax2.legend(loc="upper right", framealpha=0.95, facecolor="#ffffff", edgecolor="#cbd5e1")
 
